@@ -58,7 +58,7 @@ export type AppRoute =
   | { page: 'francais-conjugaison'; moduleId?: ConjugaisonModuleId }
   | { page: 'algo-exercise'; exercise: AlgoExerciseId }
   | { page: 'clavier-pendu' }
-  | { page: 'defis' };
+  | { page: 'defis'; defiId?: number };
 
 const DAY_ORDER: JourSemaine[] = ['lundi', 'mardi', 'jeudi', 'vendredi'];
 
@@ -249,6 +249,12 @@ export function parseHashRoute(hash: string): AppRoute {
   }
 
   if (head === 'defis') {
+    if (segments[1]) {
+      const parsed = Number.parseInt(segments[1].replace(/^defi-/i, ''), 10);
+      if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 16) {
+        return { page: 'defis', defiId: parsed };
+      }
+    }
     return { page: 'defis' };
   }
 

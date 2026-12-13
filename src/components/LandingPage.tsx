@@ -70,10 +70,10 @@ export function LandingPage({
     },
     {
       title: 'Les défis de la tram',
-      subtitle: 'Missions Cycle 2 et Cycle 3',
+      subtitle: '16 missions Robot-Scratch · Géométrie, Action & Jeux',
       description:
-        'Relève les défis informatiques étape par étape pour gagner ton étoile.',
-      action: 'Voir les défis',
+        'Programme le lutin Scratch à travers 16 missions progressives : tracés, déplacements, clones et variables.',
+      action: 'Voir les 16 défis',
       href: '#/defis',
       image: cardDefisTram,
       alt: 'Illustration rétro-néon d’un tramway futuriste filant vers une étoile dorée',

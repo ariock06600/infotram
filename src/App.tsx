@@ -160,7 +160,9 @@ export default function App() {
           <PenduInformatiqueGame onNavigate={navigate} />
         )}
 
-        {route.page === 'defis' && <DefisPage />}
+        {route.page === 'defis' && (
+          <DefisPage defiId={route.defiId} onNavigate={navigate} />
+        )}
       </main>
 
       <footer className="border-t border-[#cfd7f5] bg-white/80 py-6 dark:border-[#1c2654] dark:bg-[#050818]">

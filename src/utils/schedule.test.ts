@@ -167,6 +167,13 @@ test('hash route parser handles home, class pages, quand jai fini categories, je
   });
   assert.deepEqual(parseHashRoute('#/jeux'), { page: 'accueil' });
   assert.deepEqual(parseHashRoute('#/defis'), { page: 'defis' });
+  assert.deepEqual(parseHashRoute('#/defis/1'), { page: 'defis', defiId: 1 });
+  assert.deepEqual(parseHashRoute('#/defis/7'), { page: 'defis', defiId: 7 });
+  assert.deepEqual(parseHashRoute('#/defis/8'), { page: 'defis', defiId: 8 });
+  assert.deepEqual(parseHashRoute('#/defis/16'), { page: 'defis', defiId: 16 });
+  assert.deepEqual(parseHashRoute('#/defis/defi-4'), { page: 'defis', defiId: 4 });
+  assert.deepEqual(parseHashRoute('#/defis/defi-12'), { page: 'defis', defiId: 12 });
+  assert.deepEqual(parseHashRoute('#/defis/99'), { page: 'defis' });
 });
 
 test('quick activity filter returns real activities for each of the 5 themes', () => {

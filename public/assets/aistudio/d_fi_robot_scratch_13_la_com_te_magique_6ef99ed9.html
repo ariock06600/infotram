@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DÉFI ROBOT-SCRATCH #13 : LA COMÈTE MAGIQUE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Polices rétro-futuristes et très lisibles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600&family=Nunito:wght@600;700;800;900&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --neon-pink: #ff2a85;
+      --neon-cyan: #00f5ff;
+      --neon-yellow: #ffe600;
+      --neon-purple: #b829ea;
+      --bg-deep: #09061a;
+      --card-bg: rgba(16, 12, 42, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-deep);
+      font-family: 'Nunito', sans-serif;
+      color: #f8fafc;
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      position: relative;
+    }
+
+    /* Arrière-plan Synthwave Outrun : Soleil + Grille perspective animée */
+    .synthwave-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #2b1055 0%, #0d0826 55%, #060412 100%);
+      pointer-events: none;
+    }
+
+    .retro-sun {
+      position: absolute;
+      top: 6%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffe600 0%, #ff7b00 45%, #ff2a85 95%);
+      box-shadow: 0 0 60px rgba(255, 42, 133, 0.55);
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        #000 0%, #000 52%,
+        transparent 52%, transparent 55%,
+        #000 55%, #000 66%,
+        transparent 66%, transparent 70%,
+        #000 70%, #000 80%,
+        transparent 80%, transparent 85%,
+        #000 85%, #000 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        #000 0%, #000 52%,
+        transparent 52%, transparent 55%,
+        #000 55%, #000 66%,
+        transparent 66%, transparent 70%,
+        #000 70%, #000 80%,
+        transparent 80%, transparent 85%,
+        #000 85%, #000 100%
+      );
+      opacity: 0.48;
+    }
+
+    .horizon-glow {
+      position: absolute;
+      bottom: 34%;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 25px 6px rgba(0, 245, 255, 0.85);
+    }
+
+    .perspective-grid {
+      position: absolute;
+      bottom: -20%;
+      left: -50%;
+      width: 200%;
+      height: 55%;
+      background-image:
+        linear-gradient(to right, rgba(255, 42, 133, 0.35) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(0, 245, 255, 0.45) 2px, transparent 2px);
+      background-size: 60px 45px;
+      transform: perspective(360px) rotateX(65deg);
+      animation: gridScroll 3s linear infinite;
+    }
+
+    @keyframes gridScroll {
+      0% {
+        background-position: 0 0;
+      }
+      100% {
+        background-position: 0 45px;
+      }
+    }
+
+    /* Effet scanlines subtil façon borne d'arcade */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 3px,
+        rgba(0, 0, 0, 0.16) 4px
+      );
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* Carte interactive principale */
+    .arcade-card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 960px;
+      background: var(--card-bg);
+      border-radius: 26px;
+      border: 3px solid var(--neon-cyan);
+      box-shadow:
+        0 0 25px rgba(0, 245, 255, 0.35),
+        0 0 60px rgba(255, 42, 133, 0.25),
+        inset 0 0 30px rgba(0, 245, 255, 0.12);
+      backdrop-filter: blur(10px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .arcade-card:hover {
+      transform: translateY(-4px) scale(1.005);
+      border-color: var(--neon-pink);
+      box-shadow:
+        0 0 35px rgba(255, 42, 133, 0.65),
+        0 0 80px rgba(0, 245, 255, 0.4),
+        inset 0 0 35px rgba(255, 42, 133, 0.18);
+    }
+
+    .font-orbitron {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .font-chakra {
+      font-family: 'Chakra Petch', sans-serif;
+    }
+
+    /* Titre Néon 80s */
+    .neon-title {
+      color: #ffffff;
+      text-shadow:
+        0 0 8px #fff,
+        0 0 18px var(--neon-pink),
+        0 0 34px var(--neon-pink);
+      letter-spacing: 0.04em;
+    }
+
+    .neon-subtitle {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(0, 245, 255, 0.8);
+    }
+
+    /* Badge "CLIQUE ICI POUR JOUER" */
+    .play-badge {
+      background: linear-gradient(90deg, #ff2a85, #b829ea);
+      box-shadow: 0 0 16px rgba(255, 42, 133, 0.8);
+      animation: pulseBadge 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 14px rgba(255, 42, 133, 0.75);
+      }
+      50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 24px rgba(0, 245, 255, 0.95);
+      }
+    }
+
+    /* Animation du Robot Mascotte */
+    .robot-float {
+      animation: robotFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes robotFloat {
+      0%, 100% {
+        transform: translateY(0px) rotate(-1deg);
+      }
+      50% {
+        transform: translateY(-7px) rotate(1.5deg);
+      }
+    }
+
+    .robot-antenna-light {
+      animation: blinkAntenna 1.2s infinite alternate;
+    }
+
+    @keyframes blinkAntenna {
+      0% {
+        fill: #00f5ff;
+        filter: drop-shadow(0 0 4px #00f5ff);
+      }
+      100% {
+        fill: #ffe600;
+        filter: drop-shadow(0 0 10px #ffe600);
+      }
+    }
+
+    /* Simulateur spatial interactif */
+    #cometRadarViewport {
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Cartes des 4 consignes */
+    .step-module {
+      background: rgba(24, 19, 64, 0.85);
+      border: 2px solid rgba(0, 245, 255, 0.35);
+      border-radius: 16px;
+      transition: all 0.2s ease;
+    }
+
+    .step-module:hover {
+      border-color: var(--neon-cyan);
+      background: rgba(34, 27, 88, 0.95);
+    }
+
+    .step-module.completed {
+      border-color: #22c55e;
+      background: rgba(16, 56, 46, 0.65);
+    }
+
+    /* Case à cocher interactive */
+    .step-checkbox {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 2.5px solid var(--neon-cyan);
+      background: rgba(9, 6, 26, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .step-checkbox:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 12px rgba(0, 245, 255, 0.8);
+    }
+
+    .step-module.completed .step-checkbox {
+      background: #22c55e;
+      border-color: #86efac;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.8);
+    }
+
+    /* Gros bouton d'action CTA en bas */
+    .cta-neon-btn {
+      background: linear-gradient(90deg, #ff2a85 0%, #ff5e00 50%, #ff2a85 100%);
+      background-size: 200% auto;
+      border: 3px solid #ffe600;
+      box-shadow:
+        0 0 20px rgba(255, 42, 133, 0.75),
+        0 6px 0 #8a0e45;
+      transition: all 0.2s ease;
+    }
+
+    .arcade-card:hover .cta-neon-btn,
+    .cta-neon-btn:hover {
+      background-position: right center;
+      box-shadow:
+        0 0 32px rgba(255, 230, 0, 0.9),
+        0 6px 0 #8a0e45;
+      transform: translateY(-2px);
+    }
+
+    .cta-neon-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 0 16px rgba(255, 42, 133, 0.8),
+        0 2px 0 #8a0e45;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Décor de fond Synthwave années 80 -->
+  <div class="synthwave-bg" aria-hidden="true">
+    <div class="retro-sun"></div>
+    <div class="horizon-glow"></div>
+    <div class="perspective-grid"></div>
+  </div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- Carte interactive cliquable vers Scratch -->
+  <main
+    id="missionCard"
+    role="link"
+    tabindex="0"
+    aria-label="Ouvrir le Défi Robot-Scratch numéro 13 dans un nouvel onglet"
+    class="arcade-card p-5 sm:p-8"
+  >
+    <!-- Barre supérieure style écran d'arcade -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-cyan-400/30">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-3.5 h-3.5 rounded-full bg-pink-500 shadow-[0_0_8px_#ff2a85]"></span>
+        <span class="inline-block w-3.5 h-3.5 rounded-full bg-yellow-400 shadow-[0_0_8px_#ffe600]"></span>
+        <span class="inline-block w-3.5 h-3.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f5ff]"></span>
+        <span class="ml-2 font-chakra text-xs sm:text-sm uppercase tracking-widest text-cyan-300 font-bold">
+          DÉFI ROBOT-SCRATCH #13 // CLONES &amp; EFFETS COULEUR
+        </span>
+      </div>
+
+      <!-- Indicateur visuel interactif -->
+      <div class="play-badge px-3.5 py-1 rounded-full font-orbitron text-xs sm:text-sm font-extrabold text-white tracking-wider flex items-center gap-2">
+        <span>🕹️ CLIQUE ICI POUR JOUER</span>
+      </div>
+    </div>
+
+    <!-- En-tête : Titre + Mascotte Robot 80s -->
+    <header class="flex flex-col md:flex-row items-center justify-between gap-6 mb-6">
+      <div class="text-center md:text-left flex-1">
+        <div class="inline-block px-3 py-1 mb-2 rounded-lg bg-purple-500/25 border border-purple-400/60 font-chakra text-purple-200 font-bold text-sm uppercase tracking-wider">
+          ★ MISSION SPATIALE • CLONAGE &amp; TRAÎNÉE ARC-EN-CIEL ★
+        </div>
+        <h1 class="font-orbitron text-2xl sm:text-4xl lg:text-[2.45rem] font-black neon-title leading-tight">
+          LA COMÈTE MAGIQUE
+        </h1>
+        <p class="font-orbitron text-base sm:text-xl font-bold neon-subtitle mt-1.5 tracking-wide">
+          CLONES &amp; COULEURS • SÉQUENCE 20×
+        </p>
+      </div>
+
+      <!-- Mascotte Petit Robot Spatial Années 80 avec orbe comète néon (SVG animé) -->
+      <div class="robot-float flex-shrink-0" aria-hidden="true">
+        <svg width="144" height="132" viewBox="0 0 156 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Halo néon derrière le robot -->
+          <circle cx="78" cy="74" r="56" fill="url(#robotHalo13)" opacity="0.35" />
+          <!-- Étoiles néon flottantes -->
+          <circle cx="18" cy="28" r="2.5" fill="#ffe600" />
+          <circle cx="138" cy="24" r="3" fill="#00f5ff" />
+          <circle cx="132" cy="88" r="2" fill="#ff2a85" />
+          <!-- Antenne parabolique rétro -->
+          <line x1="78" y1="28" x2="78" y2="12" stroke="#00f5ff" stroke-width="4" stroke-linecap="round" />
+          <circle cx="78" cy="10" r="6" class="robot-antenna-light" />
+          <!-- Oreilles / Casque audio rétro -->
+          <rect x="28" y="50" width="12" height="28" rx="6" fill="#b829ea" stroke="#ffffff" stroke-width="2" />
+          <rect x="116" y="50" width="12" height="28" rx="6" fill="#b829ea" stroke="#ffffff" stroke-width="2" />
+          <!-- Tête du robot -->
+          <rect x="38" y="28" width="80" height="62" rx="18" fill="#1e1b4b" stroke="#00f5ff" stroke-width="4" />
+          <!-- Écran visage -->
+          <rect x="46" y="37" width="64" height="44" rx="11" fill="#09061a" stroke="#ff2a85" stroke-width="2" />
+          <!-- Yeux néon joyeux -->
+          <circle cx="63" cy="55" r="7" fill="#ffe600" />
+          <circle cx="65" cy="53" r="2.5" fill="#ffffff" />
+          <circle cx="93" cy="55" r="7" fill="#ffe600" />
+          <circle cx="95" cy="53" r="2.5" fill="#ffffff" />
+          <!-- Sourire pixel / néon -->
+          <path d="M64 70 Q78 79 92 70" stroke="#00f5ff" stroke-width="3.5" stroke-linecap="round" fill="none" />
+          <!-- Cou & Buste -->
+          <rect x="66" y="90" width="24" height="8" fill="#64748b" />
+          <rect x="46" y="98" width="64" height="28" rx="12" fill="#1e1b4b" stroke="#ff2a85" stroke-width="3.5" />
+          <!-- Écran poitrine avec traînée de 3 sphères qui rétrécissent -->
+          <rect x="55" y="105" width="46" height="16" rx="5" fill="#09061a" stroke="#00f5ff" stroke-width="1.5" />
+          <circle cx="66" cy="113" r="2.2" fill="#00f5ff" />
+          <circle cx="75" cy="113" r="3.6" fill="#ff2a85" />
+          <circle cx="87" cy="113" r="5" fill="#a855f7" stroke="#ffffff" stroke-width="1" />
+          <defs>
+            <radialGradient id="robotHalo13" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(78 74) rotate(90) scale(56)">
+              <stop stop-color="#b829ea" />
+              <stop offset="1" stop-color="#b829ea" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Bloc Objectif + Simulateur Spatial Interactif -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6 items-stretch">
+      <!-- Encadré Objectif du défi -->
+      <div class="lg:col-span-7 rounded-2xl p-5 bg-gradient-to-br from-pink-950/70 via-indigo-950/80 to-purple-950/70 border-2 border-pink-500/80 shadow-[0_0_20px_rgba(255,42,133,0.25)] flex flex-col justify-center">
+        <h2 class="font-orbitron text-xl sm:text-2xl font-extrabold text-yellow-300 flex items-center gap-2.5 mb-3">
+          <span class="text-2xl sm:text-3xl">🎯</span>
+          <span>Objectif du défi</span>
+        </h2>
+        <p class="text-base sm:text-lg leading-relaxed font-bold text-white mb-2.5">
+          Dans l'espace étoilé de droite flotte la sphère violette (<span class="px-2 py-0.5 rounded bg-purple-500/25 border border-purple-400 text-purple-200 font-chakra">Ball</span>).
+        </p>
+        <p class="text-base sm:text-lg leading-relaxed font-bold text-cyan-100">
+          Ta mission est de programmer la balle (<span class="text-purple-300 font-chakra">Ball</span>) pour qu'elle <span class="text-cyan-300 underline decoration-2 underline-offset-4">suive le pointeur de la souris</span> dans l'espace tout en laissant derrière elle une <span class="text-yellow-300 underline decoration-2 underline-offset-4">traînée magique de clones qui changent de couleur et rétrécissent avant de disparaître</span> !
+        </p>
+      </div>
+
+      <!-- Mini-écran Simulateur Spatial "ESPACE 80s — TRAÎNÉE DE CLONES" -->
+      <div class="lg:col-span-5 rounded-2xl p-4 bg-[#070514] border-2 border-cyan-400/70 flex flex-col items-center justify-between relative overflow-hidden">
+        <div class="w-full flex items-center justify-between text-xs font-chakra font-bold text-cyan-300 mb-2">
+          <span>ESPACE 80s — TRAÎNÉE DE CLONES</span>
+          <button
+            type="button"
+            id="toggleCometBtn"
+            class="px-2.5 py-0.5 rounded bg-pink-500/20 border border-pink-400/60 text-pink-300 hover:bg-pink-500/40 transition-colors cursor-pointer"
+          >
+            ▶ TESTER LA COMÈTE
+          </button>
+        </div>
+
+        <!-- Scène Spatiale Étoilée avec Canvas / SVG haute fluidité -->
+        <div
+          id="cometRadarViewport"
+          class="relative w-full max-w-[245px] aspect-[4/3] rounded-xl overflow-hidden border-2 border-purple-400/80 shadow-inner bg-[#03030a]"
+          title="Déplace ta souris ici pour piloter la comète magique !"
+        >
+          <canvas id="cometSpaceCanvas" class="w-full h-full block"></canvas>
+
+          <!-- Télémétrie en direct : nombre de clones actifs + taille -->
+          <div class="absolute bottom-1.5 left-1.5 right-1.5 px-2 py-1 rounded bg-slate-950/90 border border-purple-400/70 font-chakra text-[10px] font-bold flex items-center justify-between gap-1 pointer-events-none">
+            <span id="cloneCountReadout" class="text-cyan-300">Clones actifs : 20</span>
+            <span id="cloneScaleReadout" class="text-yellow-300">Taille : 100% → 40%</span>
+          </div>
+        </div>
+
+        <p class="text-[11px] font-bold text-center text-cyan-200 mt-1.5">
+          Survole l'espace étoilé ci-dessus pour guider la balle et observer ses clones !
+        </p>
+      </div>
+    </section>
+
+    <!-- Section Consignes (4 étapes interactives) -->
+    <section class="mb-7">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <h2 class="font-orbitron text-xl sm:text-2xl font-extrabold text-cyan-300 flex items-center gap-2.5">
+          <span class="text-2xl sm:text-3xl">📋</span>
+          <span>Consignes</span>
+        </h2>
+        <span id="progressCounter" class="font-chakra text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-cyan-950 border border-cyan-400/60 text-cyan-200">
+          Étapes validées : 0 / 4
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Consigne 1 -->
+        <div class="step-module p-4 flex items-start gap-3.5" data-step="1">
+          <button
+            type="button"
+            class="step-checkbox mt-0.5"
+            aria-label="Marquer l'étape 1 comme terminée"
+            title="Coche quand tu as fini cette étape !"
+          >
+            <svg class="w-4 h-4 text-white hidden check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </button>
+          <div class="text-[15px] sm:text-base leading-snug">
+            <span class="inline-block font-orbitron font-black text-pink-400 mr-1">1.</span>
+            <strong class="text-yellow-300 font-extrabold">Observe les 11 briques libres :</strong>
+            <span class="text-slate-100 font-semibold">
+              Toutes les briques nécessaires sont déjà sorties dans la zone de programmation. Tu vas construire <span class="text-cyan-300 font-extrabold">deux scripts distincts</span> : un pour déplacer la balle et un pour animer ses clones.
+            </span>
+          </div>
+        </div>
+
+        <!-- Consigne 2 -->
+        <div class="step-module p-4 flex items-start gap-3.5" data-step="2">
+          <button
+            type="button"
+            class="step-checkbox mt-0.5"
+            aria-label="Marquer l'étape 2 comme terminée"
+            title="Coche quand tu as fini cette étape !"
+          >
+            <svg class="w-4 h-4 text-white hidden check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </button>
+          <div class="text-[15px] sm:text-base leading-snug">
+            <span class="inline-block font-orbitron font-black text-pink-400 mr-1">2.</span>
+            <strong class="text-yellow-300 font-extrabold">Assemble le script principal :</strong>
+            <span class="text-slate-100 font-semibold">
+              Sous <span class="inline-block px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-xs">quand ⚑ est cliqué</span>, fixe <span class="inline-block px-1.5 py-0.5 rounded bg-purple-600 text-white font-bold text-xs">mettre la taille à (100) % de la taille initiale</span>, puis place une boucle <span class="inline-block px-1.5 py-0.5 rounded bg-amber-500/90 text-slate-950 font-extrabold text-xs">répéter indéfiniment</span> contenant <span class="inline-block px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold text-xs">s'orienter vers [pointeur de souris]</span>, <span class="inline-block px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold text-xs">avancer de (5) pas</span> et <span class="inline-block px-1.5 py-0.5 rounded bg-amber-500/90 text-slate-950 font-extrabold text-xs">créer un clone de [moi-même]</span>.
+            </span>
+          </div>
+        </div>
+
+        <!-- Consigne 3 -->
+        <div class="step-module p-4 flex items-start gap-3.5" data-step="3">
+          <button
+            type="button"
+            class="step-checkbox mt-0.5"
+            aria-label="Marquer l'étape 3 comme terminée"
+            title="Coche quand tu as fini cette étape !"
+          >
+            <svg class="w-4 h-4 text-white hidden check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </button>
+          <div class="text-[15px] sm:text-base leading-snug">
+            <span class="inline-block font-orbitron font-black text-pink-400 mr-1">3.</span>
+            <strong class="text-yellow-300 font-extrabold">Assemble le script des clones :</strong>
+            <span class="text-slate-100 font-semibold">
+              Sous <span class="inline-block px-1.5 py-0.5 rounded bg-amber-500/90 text-slate-950 font-extrabold text-xs">quand je commence comme un clone</span>, place une boucle <span class="inline-block px-1.5 py-0.5 rounded bg-amber-500/90 text-slate-950 font-extrabold text-xs">répéter (20) fois</span> avec à l'intérieur <span class="inline-block px-1.5 py-0.5 rounded bg-purple-600 text-white font-bold text-xs">ajouter (-3) à la taille</span> et <span class="inline-block px-1.5 py-0.5 rounded bg-purple-600 text-white font-bold text-xs">ajouter (5) à l'effet [couleur]</span>, puis termine tout en bas par <span class="inline-block px-1.5 py-0.5 rounded bg-amber-500/90 text-slate-950 font-extrabold text-xs">supprimer ce clone</span>.
+            </span>
+          </div>
+        </div>
+
+        <!-- Consigne 4 -->
+        <div class="step-module p-4 flex items-start gap-3.5" data-step="4">
+          <button
+            type="button"
+            class="step-checkbox mt-0.5"
+            aria-label="Marquer l'étape 4 comme terminée"
+            title="Coche quand tu as fini cette étape !"
+          >
+            <svg class="w-4 h-4 text-white hidden check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </button>
+          <div class="text-[15px] sm:text-base leading-snug">
+            <span class="inline-block font-orbitron font-black text-pink-400 mr-1">4.</span>
+            <strong class="text-yellow-300 font-extrabold">Teste ta comète :</strong>
+            <span class="text-slate-100 font-semibold">
+              Clique sur le <span class="text-emerald-400 font-extrabold">drapeau vert 🚩</span>, déplace ta souris dans l'espace et admire la <span class="text-pink-300 font-extrabold">traînée arc-en-ciel</span> qui rétrécit et disparaît derrière la balle !
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gros bouton d'action néon en bas -->
+    <footer class="flex flex-col items-center justify-center pt-1">
+      <a
+        href="https://scratch.mit.edu/projects/855413023/editor/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="cta-neon-btn w-full sm:w-auto px-8 py-4 rounded-2xl font-orbitron text-base sm:text-xl font-black text-white text-center tracking-wider flex items-center justify-center gap-3 no-underline"
+      >
+        <span class="text-2xl">🚀</span>
+        <span>LANCER LE DÉFI #13 SUR SCRATCH</span>
+      </a>
+      <span class="mt-2.5 text-xs font-chakra text-cyan-300/80 tracking-wider">
+        Ouvre le projet officiel dans un nouvel onglet (scratch.mit.edu)
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    // URL officielle du défi Scratch #13
+    const SCRATCH_URL = "https://scratch.mit.edu/projects/855413023/editor/";
+    const missionCard = document.getElementById("missionCard");
+    const checkboxes = document.querySelectorAll(".step-checkbox");
+    const progressCounter = document.getElementById("progressCounter");
+
+    // Éléments du simulateur spatial "ESPACE 80s — TRAÎNÉE DE CLONES"
+    const cometViewport = document.getElementById("cometRadarViewport");
+    const cometCanvas = document.getElementById("cometSpaceCanvas");
+    const ctx = cometCanvas.getContext("2d");
+    const toggleCometBtn = document.getElementById("toggleCometBtn");
+    const cloneCountReadout = document.getElementById("cloneCountReadout");
+    const cloneScaleReadout = document.getElementById("cloneScaleReadout");
+
+    // Dimensionnement net du canvas spatial (240x180 logique haute résolution)
+    const LOGICAL_W = 240;
+    const LOGICAL_H = 180;
+    function resizeCometCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cometCanvas.width = LOGICAL_W * dpr;
+      cometCanvas.height = LOGICAL_H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCometCanvas();
+
+    // Étoiles fixes de l'arrière-plan spatial Scratch
+    const stars = Array.from({ length: 58 }, () => ({
+      x: Math.random() * LOGICAL_W,
+      y: Math.random() * LOGICAL_H,
+      r: Math.random() * 1.2 + 0.35,
+      alpha: Math.random() * 0.65 + 0.25,
+      twinkleSpeed: Math.random() * 0.04 + 0.015,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    // État de la balle principale et de ses clones
+    // Départ Scratch : x = -92, y = 79 -> SVG (74, 50)
+    let ballX = 74;
+    let ballY = 50;
+    let targetX = 165;
+    let targetY = 110;
+    let isPointerInside = false;
+    let isAutoOrbit = true;
+    let orbitAngle = 0;
+
+    // Tableau des clones actifs (chaque clone vit 20 étapes : taille -= 3%, effet couleur += 5)
+    const clones = [];
+    const BASE_RADIUS = 11.5;
+
+    function spawnClone(x, y) {
+      clones.push({
+        x,
+        y,
+        step: 0,
+        maxSteps: 20,
+        sizePct: 100,
+        hue: 272 // Violet Scratch initial de la balle (#8b5cf6)
+      });
+      // Limite raisonnable pour garder la fluidité même à haute fréquence
+      if (clones.length > 26) {
+        clones.shift();
+      }
+    }
+
+    // Pré-remplissage d'une petite traînée initiale dès l'ouverture
+    for (let i = 18; i >= 1; i--) {
+      const t = -i * 0.065;
+      const px = 120 + Math.cos(t) * 68;
+      const py = 86 + Math.sin(t * 2) * 38;
+      clones.push({
+        x: px,
+        y: py,
+        step: i,
+        maxSteps: 20,
+        sizePct: 100 - i * 3,
+        hue: (272 + i * 9) % 360
+      });
+    }
+
+    function updatePointerTarget(clientX, clientY) {
+      const rect = cometCanvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const rx = ((clientX - rect.left) / rect.width) * LOGICAL_W;
+      const ry = ((clientY - rect.top) / rect.height) * LOGICAL_H;
+      targetX = Math.max(14, Math.min(LOGICAL_W - 14, rx));
+      targetY = Math.max(14, Math.min(LOGICAL_H - 18, ry));
+    }
+
+    cometViewport.addEventListener("pointermove", (event) => {
+      isPointerInside = true;
+      if (isAutoOrbit) {
+        isAutoOrbit = false;
+        toggleCometBtn.textContent = "▶ TESTER LA COMÈTE";
+      }
+      updatePointerTarget(event.clientX, event.clientY);
+    });
+
+    cometViewport.addEventListener("pointerdown", (event) => {
+      event.stopPropagation();
+      isPointerInside = true;
+      if (isAutoOrbit) {
+        isAutoOrbit = false;
+        toggleCometBtn.textContent = "▶ TESTER LA COMÈTE";
+      }
+      updatePointerTarget(event.clientX, event.clientY);
+    });
+
+    cometViewport.addEventListener("pointerleave", () => {
+      isPointerInside = false;
+    });
+
+    cometViewport.addEventListener("click", (event) => {
+      event.stopPropagation();
+    });
+
+    toggleCometBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      isAutoOrbit = !isAutoOrbit;
+      toggleCometBtn.textContent = isAutoOrbit ? "⏸ PAUSE COMÈTE" : "▶ TESTER LA COMÈTE";
+    });
+
+    // Initialiser le libellé du bouton puisque l'orbite de démo démarre doucement
+    toggleCometBtn.textContent = "⏸ PAUSE COMÈTE";
+
+    // Dessin d'une sphère 3D style "Ball" de Scratch avec dégradé lumineux
+    function drawScratchBall(x, y, radius, hue, alpha) {
+      if (radius <= 0.5) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      const grad = ctx.createRadialGradient(
+        x - radius * 0.32,
+        y - radius * 0.35,
+        radius * 0.12,
+        x,
+        y,
+        radius
+      );
+      grad.addColorStop(0, `hsla(${hue}, 100%, 82%, 1)`);
+      grad.addColorStop(0.55, `hsla(${hue}, 92%, 56%, 1)`);
+      grad.addColorStop(1, `hsla(${(hue + 20) % 360}, 95%, 32%, 1)`);
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    let frameCounter = 0;
+
+    function animateCometSpace() {
+      frameCounter++;
+
+      // 1. Mise à jour de la cible (orbite en lemniscate ou curseur de souris)
+      if (isAutoOrbit && !isPointerInside) {
+        orbitAngle += 0.038;
+        targetX = 120 + Math.cos(orbitAngle) * 72;
+        targetY = 84 + Math.sin(orbitAngle * 2) * 38;
+      }
+
+      // 2. Déplacement de la balle ("s'orienter vers pointeur de souris" + "avancer de 5 pas")
+      const dx = targetX - ballX;
+      const dy = targetY - ballY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > 1.5) {
+        const moveStep = Math.min(2.8, dist * 0.16);
+        ballX += (dx / dist) * moveStep;
+        ballY += (dy / dist) * moveStep;
+      }
+
+      // Création d'un nouveau clone toutes les 2 images (représente "créer un clone de moi-même" dans la boucle)
+      if (frameCounter % 2 === 0 && (isAutoOrbit || isPointerInside)) {
+        spawnClone(ballX, ballY);
+      }
+
+      // 3. Mise à jour des clones ("répéter 20 fois : ajouter -3 à la taille, ajouter 5 à l'effet couleur" puis "supprimer ce clone")
+      for (let i = clones.length - 1; i >= 0; i--) {
+        const c = clones[i];
+        c.step += 0.65;
+        c.sizePct = Math.max(40, 100 - c.step * 3);
+        // Effet couleur Scratch (+5 unités Scratch ≈ +9° teinte HSL par étape)
+        c.hue = (272 + c.step * 9) % 360;
+
+        if (c.step >= c.maxSteps) {
+          clones.splice(i, 1);
+        }
+      }
+
+      // 4. Rendu du fond spatial étoilé
+      ctx.fillStyle = "#04040d";
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      // Subtile nébuleuse galactique
+      const nebula = ctx.createRadialGradient(135, 85, 10, 135, 85, 115);
+      nebula.addColorStop(0, "rgba(139, 92, 246, 0.14)");
+      nebula.addColorStop(0.6, "rgba(236, 72, 153, 0.06)");
+      nebula.addColorStop(1, "rgba(4, 4, 13, 0)");
+      ctx.fillStyle = nebula;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      // Étoiles scintillantes
+      for (const s of stars) {
+        s.phase += s.twinkleSpeed;
+        const a = s.alpha * (0.65 + 0.35 * Math.sin(s.phase));
+        ctx.fillStyle = `rgba(255, 255, 255, ${a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 5. Dessin des clones (du plus ancien au plus récent)
+      for (const c of clones) {
+        const r = BASE_RADIUS * (c.sizePct / 100);
+        const fade = Math.max(0.15, 1 - (c.step / c.maxSteps) * 0.75);
+        drawScratchBall(c.x, c.y, r, c.hue, fade);
+      }
+
+      // 6. Dessin de la balle principale au premier plan (taille 100%, violette)
+      drawScratchBall(ballX, ballY, BASE_RADIUS, 272, 1);
+
+      // Viseur discret sur le pointeur quand l'élève pilote à la souris
+      if (isPointerInside) {
+        ctx.strokeStyle = "rgba(0, 245, 255, 0.75)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(targetX, targetY, 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Mise à jour télémétrie
+      const minScale = clones.length > 0 ? Math.round(clones[0].sizePct) : 100;
+      cloneCountReadout.textContent = `Clones actifs : ${clones.length}`;
+      cloneScaleReadout.textContent = `Taille : 100% → ${minScale}%`;
+
+      requestAnimationFrame(animateCometSpace);
+    }
+
+    requestAnimationFrame(animateCometSpace);
+
+    // 1. Ouverture du lien Scratch au clic n'importe où sur la carte interactive
+    missionCard.addEventListener("click", (event) => {
+      if (event.target.closest("a") || event.target.closest("button") || event.target.closest("#cometRadarViewport")) return;
+      window.open(SCRATCH_URL, "_blank", "noopener,noreferrer");
+    });
+
+    // Accessibilité clavier (Entrée ou Espace sur la carte)
+    missionCard.addEventListener("keydown", (event) => {
+      if (event.target !== missionCard) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        window.open(SCRATCH_URL, "_blank", "noopener,noreferrer");
+      }
+    });
+
+    // 2. Gestion des cases à cocher des 4 consignes sans ouvrir le lien Scratch
+    function updateProgress() {
+      const completedCount = document.querySelectorAll(".step-module.completed").length;
+      if (completedCount === 4) {
+        progressCounter.textContent = "🎉 Mission prête : 4 / 4 !";
+        progressCounter.classList.remove("text-cyan-200", "border-cyan-400/60");
+        progressCounter.classList.add("text-emerald-300", "border-emerald-400");
+        if (!isAutoOrbit) {
+          isAutoOrbit = true;
+          toggleCometBtn.textContent = "⏸ PAUSE COMÈTE";
+        }
+      } else {
+        progressCounter.textContent = `Étapes validées : ${completedCount} / 4`;
+        progressCounter.classList.add("text-cyan-200", "border-cyan-400/60");
+        progressCounter.classList.remove("text-emerald-300", "border-emerald-400");
+      }
+    }
+
+    checkboxes.forEach((btn) => {
+      btn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const moduleCard = btn.closest(".step-module");
+        const checkIcon = btn.querySelector(".check-icon");
+
+        moduleCard.classList.toggle("completed");
+        checkIcon.classList.toggle("hidden");
+        updateProgress();
+      });
+    });
+  </script>
+</body>
+</html>
