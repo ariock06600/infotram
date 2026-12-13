@@ -16,8 +16,6 @@ import { NEON_PALETTE } from '../utils/neonPalette';
 import { RetroImage } from './RetroImage';
 import { ProgrammeCe1Section } from './ProgrammeCe1Section';
 import { Programme6emeSection } from './Programme6emeSection';
-import mascotExplorerCe from '../assets/images/mascot_explorer_ce_1797093156138.jpg';
-import mascotCoderCm from '../assets/images/mascot_coder_cm_1797093158427.jpg';
 
 interface ClassPageProps {
   classData: ClasseComplete;
@@ -26,12 +24,6 @@ interface ClassPageProps {
 
 export function ClassPage({ classData, onNavigate }: ClassPageProps) {
   const palette = NEON_PALETTE[classData.couleur];
-  const mascotImage =
-    classData.cycle === 'cycle2' ? mascotExplorerCe : mascotCoderCm;
-  const mascotAlt =
-    classData.cycle === 'cycle2'
-      ? 'Illustration rétro-néon d’un petit robot et d’un chat cosmonaute explorant une île informatique'
-      : 'Illustration rétro-néon d’un hibou astronaute assemblant des blocs de code lumineux dans l’espace';
 
   const storageKey = `infotram-done-${classData.id}`;
   const [completedIds, setCompletedIds] = useState<string[]>(() => {
@@ -86,7 +78,7 @@ export function ClassPage({ classData, onNavigate }: ClassPageProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-7 flex flex-col justify-center p-6 sm:p-8">
             <p className="text-sm font-bold text-[#4a578a] dark:text-[#a2b3e8]">
-              {classData.niveauNom} · {classData.ages}
+              Niveau {classData.niveauNom}
             </p>
             <h1
               className={`mt-1 font-display text-4xl sm:text-5xl font-bold tracking-wide ${palette.headingText}`}
@@ -108,10 +100,10 @@ export function ClassPage({ classData, onNavigate }: ClassPageProps) {
             </div>
           </div>
 
-          <div className="lg:col-span-5 min-h-[220px] bg-[#080d24]">
+          <div className="lg:col-span-5 aspect-square lg:aspect-auto lg:min-h-[280px] bg-[#080d24]">
             <RetroImage
-              src={mascotImage}
-              alt={mascotAlt}
+              src={classData.image}
+              alt={classData.imageAlt}
               fallbackTitle={`Classe ${classData.nom}`}
               className="h-full w-full object-cover"
             />

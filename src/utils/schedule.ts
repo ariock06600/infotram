@@ -32,9 +32,10 @@ export interface ClasseComplete {
   nom: string;
   niveauId: string;
   niveauNom: string;
-  ages: string;
   cycle: CycleScolaire;
   couleur: DefinitionNiveau['couleur'];
+  image: string;
+  imageAlt: string;
   jours: JourSemaine[];
   activites: ActiviteClasse[];
 }
@@ -42,9 +43,10 @@ export interface ClasseComplete {
 export interface NiveauComplet {
   id: string;
   nom: string;
-  ages: string;
   cycle: CycleScolaire;
   couleur: DefinitionNiveau['couleur'];
+  image: string;
+  imageAlt: string;
   classes: ClasseComplete[];
 }
 
@@ -70,9 +72,10 @@ export function buildLevelsWithSchedule(
   return niveaux.map((niveau) => ({
     id: niveau.id,
     nom: niveau.nom,
-    ages: niveau.ages,
     cycle: niveau.cycle,
     couleur: niveau.couleur,
+    image: niveau.image,
+    imageAlt: niveau.imageAlt,
     classes: niveau.classes.map((cls) => {
       const rawDays = emploiDuTemps[cls.id] ?? [];
       const uniqueSortedDays = DAY_ORDER.filter((d) => rawDays.includes(d));
@@ -81,9 +84,10 @@ export function buildLevelsWithSchedule(
         nom: cls.nom,
         niveauId: niveau.id,
         niveauNom: niveau.nom,
-        ages: niveau.ages,
         cycle: niveau.cycle,
         couleur: niveau.couleur,
+        image: niveau.image,
+        imageAlt: niveau.imageAlt,
         jours: uniqueSortedDays,
         activites: activitesParClasse[cls.id] ?? [],
       };

@@ -46,9 +46,10 @@ export interface DefinitionClasse {
 export interface DefinitionNiveau {
   id: string;
   nom: string;
-  ages: string;
   cycle: CycleScolaire;
   couleur: CouleurNiveau;
+  image: string;
+  imageAlt: string;
   classes: DefinitionClasse[];
 }
 
@@ -125,9 +126,10 @@ export const NIVEAUX_CONFIG: DefinitionNiveau[] = [
   {
     id: 'ce1',
     nom: 'CE1',
-    ages: '7 – 8 ans',
     cycle: 'cycle2',
     couleur: 'magenta',
+    image: './assets/aistudio/une_image_pour_un_site_eb0d0d0f_5e802d38.jpg',
+    imageAlt: 'Illustration rétro-néon de deux élèves découvrant l’informatique en CE1',
     classes: [
       { id: 'ce1-1', nom: 'CE1 1', niveauId: 'ce1' },
       { id: 'ce1-2', nom: 'CE1 2', niveauId: 'ce1' },
@@ -137,9 +139,10 @@ export const NIVEAUX_CONFIG: DefinitionNiveau[] = [
   {
     id: 'ce2',
     nom: 'CE2',
-    ages: '8 – 9 ans',
     cycle: 'cycle2',
     couleur: 'cyan',
+    image: './assets/aistudio/rajoute_des_filles_1f12bee7_b230f9ab.jpg',
+    imageAlt: 'Illustration fantastique des jeunes aventuriers de l’informatique niveau CE2',
     classes: [
       { id: 'ce2-1', nom: 'CE2 1', niveauId: 'ce2' },
       { id: 'ce2-2', nom: 'CE2 2', niveauId: 'ce2' },
@@ -149,9 +152,10 @@ export const NIVEAUX_CONFIG: DefinitionNiveau[] = [
   {
     id: 'cm1',
     nom: 'CM1',
-    ages: '9 – 10 ans',
     cycle: 'cycle3',
     couleur: 'green',
+    image: './assets/aistudio/image_1475978b_ccb5003a.jpg',
+    imageAlt: 'Illustration spatiale de l’Académie informatique CM1 en mission pour apprendre à coder',
     classes: [
       { id: 'cm1-1', nom: 'CM1 1', niveauId: 'cm1' },
       { id: 'cm1-2', nom: 'CM1 2', niveauId: 'cm1' },
@@ -161,9 +165,10 @@ export const NIVEAUX_CONFIG: DefinitionNiveau[] = [
   {
     id: 'cm2',
     nom: 'CM2',
-    ages: '10 – 11 ans',
     cycle: 'cycle3',
     couleur: 'violet',
+    image: './assets/aistudio/une_image_pour_un_site_31b9c68d_903ed6f3.jpg',
+    imageAlt: 'Illustration d’aventure dans un temple ancien pour l’Aventure du Code en CM2',
     classes: [
       { id: 'cm2-1', nom: 'CM2 1', niveauId: 'cm2' },
       { id: 'cm2-2', nom: 'CM2 2', niveauId: 'cm2' },
@@ -173,9 +178,10 @@ export const NIVEAUX_CONFIG: DefinitionNiveau[] = [
   {
     id: '6eme',
     nom: '6ème',
-    ages: '11 – 12 ans',
     cycle: 'cycle3',
     couleur: 'orange',
+    image: './assets/aistudio/une_image_pour_un_site_277c5178_26997d79.jpg',
+    imageAlt: 'Illustration d’une classe de 6ème apprenant les algorithmes et le code',
     classes: [
       { id: '6a', nom: '6A', niveauId: '6eme' },
       { id: '6b', nom: '6B', niveauId: '6eme' },

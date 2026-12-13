@@ -202,6 +202,16 @@ export function LandingPage({
                     {/* Top Neon Bar */}
                     <div className={`h-1.5 w-full ${palette.topBar}`} aria-hidden="true" />
 
+                    {/* Dedicated Level Illustration */}
+                    <div className="aspect-square w-full overflow-hidden bg-[#080d24]">
+                      <RetroImage
+                        src={level.image}
+                        alt={level.imageAlt}
+                        fallbackTitle={level.nom}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+
                     <div className="flex flex-1 flex-col p-4">
                       {/* Level Header */}
                       <div className="text-center">
@@ -211,11 +221,8 @@ export function LandingPage({
                         >
                           {level.nom}
                         </h2>
-                        <p className="mt-0.5 text-xs font-bold text-[#525f8f] dark:text-[#98a8db]">
-                          {level.ages}
-                        </p>
                         <div
-                          className={`mx-auto mt-3 h-0.5 w-full rounded-full ${palette.divider}`}
+                          className={`mx-auto mt-2.5 h-0.5 w-full rounded-full ${palette.divider}`}
                           aria-hidden="true"
                         />
                       </div>
