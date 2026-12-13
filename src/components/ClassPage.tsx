@@ -15,6 +15,7 @@ import {
 import { NEON_PALETTE } from '../utils/neonPalette';
 import { RetroImage } from './RetroImage';
 import { ProgrammeCe1Section } from './ProgrammeCe1Section';
+import { Programme6emeSection } from './Programme6emeSection';
 import mascotExplorerCe from '../assets/images/mascot_explorer_ce_1797093156138.jpg';
 import mascotCoderCm from '../assets/images/mascot_coder_cm_1797093158427.jpg';
 
@@ -118,12 +119,17 @@ export function ClassPage({ classData, onNavigate }: ClassPageProps) {
         </div>
       </section>
 
-      {/* CE1 Yearly Program (17 courses with Groupe 1 & Groupe 2 tracking) or Standard Daily Activities */}
+      {/* CE1 / 6ème Yearly Program (17 courses with Groupe 1 & Groupe 2 tracking) or Standard Daily Activities */}
       {classData.niveauId === 'ce1' ? (
         <ProgrammeCe1Section
           classId={classData.id}
           classNom={classData.nom}
           onNavigate={onNavigate}
+        />
+      ) : classData.niveauId === '6eme' ? (
+        <Programme6emeSection
+          classId={classData.id}
+          classNom={classData.nom}
         />
       ) : (
       <section aria-labelledby="activites-du-jour-titre" className="mt-10">
