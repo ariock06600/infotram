@@ -26,6 +26,12 @@ test('CE1 yearly program contains all 17 lessons numbered 1 through 17 in order'
         `Course ${course.numero} should have an https link`
       );
     }
+    if (course.lien?.includes('docs.google.com/presentation')) {
+      assert.ok(
+        course.lien.endsWith('/present'),
+        `Course ${course.numero} Google Slides link should end with /present`
+      );
+    }
   }
 });
 

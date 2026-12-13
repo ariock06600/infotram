@@ -99,7 +99,7 @@ export const PROGRAMME_ANNUEL_CE1: CoursCe1[] = [
     description: 'Découvrir les règles d’utilisation et prendre soin du matériel informatique.',
     periodeId: 'etape-1',
     icone: 'shield',
-    lien: 'https://docs.google.com/presentation/u/0/d/1DU5wMnMLJVVfVDng5Im8oHa2jShEsA_HHRxz2Hkm7hY/edit',
+    lien: 'https://docs.google.com/presentation/d/1DU5wMnMLJVVfVDng5Im8oHa2jShEsA_HHRxz2Hkm7hY/present',
   },
   {
     id: 'ce1-c02',
@@ -117,7 +117,7 @@ export const PROGRAMME_ANNUEL_CE1: CoursCe1[] = [
     description: 'Ouvrir le navigateur, accéder au site infotram.fr et repérer son espace de classe.',
     periodeId: 'etape-1',
     icone: 'globe',
-    lien: 'https://docs.google.com/presentation/d/1zbDrvX6MYMoAMHiiVf8-vtR4iPOC3DGT_VbWQ6XQD_4/edit?usp=sharing',
+    lien: 'https://docs.google.com/presentation/d/1zbDrvX6MYMoAMHiiVf8-vtR4iPOC3DGT_VbWQ6XQD_4/present',
   },
 
   // Étape 2 : Clavier & Explorations
@@ -128,7 +128,7 @@ export const PROGRAMME_ANNUEL_CE1: CoursCe1[] = [
     description: 'Repérer les touches principales du clavier Chromebook (majuscules, espace, effacer, entrée).',
     periodeId: 'etape-2',
     icone: 'keyboard',
-    lien: 'https://docs.google.com/presentation/d/1b_NWvZ8gWMEzzYWi6Uon7YYTm3lRGwZnyg3Q6z7nKl0/present?slide=id.p',
+    lien: 'https://docs.google.com/presentation/d/1b_NWvZ8gWMEzzYWi6Uon7YYTm3lRGwZnyg3Q6z7nKl0/present',
   },
   {
     id: 'ce1-c05',
