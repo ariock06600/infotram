@@ -1,0 +1,8 @@
+{
+  "name": "1er test infotramV2",
+  "description": "Portail informatique rétro-néon des années 80 pour les élèves de 7 à 12 ans (CE1 à 6ème) avec filtrage par jour, pages de classes, activités Quand j\u0027ai fini, jeux et défis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

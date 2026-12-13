@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Addition Posée - Hub</title>
+    <style>
+        :root {
+            --bg-color: #0f0f1a;
+            --card-bg: #1a1a2e;
+            --primary-neon: #0ff; /* Cyan */
+            --secondary-neon: #f0f; /* Magenta */
+            --tertiary-neon: #ff0; /* Jaune */
+            --quaternary-neon: #ffa500; /* Orange */
+            --text-color: #fff;
+            --success: #0f0;
+            --error: #f00;
+            
+            /* RESPONSIVE VARIABLES */
+            --cell-size: 45px;
+            --gap-size: 8px;
+            --font-size-grid: 1.5rem;
+        }
+
+        /* MOBILE ADJUSTMENTS */
+        @media (max-width: 600px) {
+            :root {
+                --cell-size: 32px;
+                --gap-size: 4px;
+                --font-size-grid: 1.1rem;
+            }
+            h1.main-title { font-size: 1.8rem !important; margin-bottom: 20px !important; }
+            .game-container { padding: 15px !important; width: 95% !important; box-sizing: border-box; }
+            .hud { font-size: 1rem !important; gap: 10px !important; }
+            .hud-item { padding: 8px 12px !important; }
+            .cards-container { grid-template-columns: 1fr !important; width: 90% !important; }
+            button { font-size: 0.9rem !important; padding: 10px 15px !important; }
+            #game-screen { justify-content: flex-start !important; padding-top: 20px !important; }
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* --- MENU STYLES --- */
+        #menu-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h1.main-title {
+            font-size: 2.5rem;
+            text-shadow: 0 0 15px var(--primary-neon), 0 0 30px var(--secondary-neon);
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            border: 2px solid #333;
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+        }
+
+        .game-card:hover { transform: translateY(-10px); }
+
+        /* Locked State (Removed logic, keeping CSS just in case but unused) */
+        .game-card.locked {
+            filter: grayscale(1) brightness(0.5);
+            cursor: not-allowed;
+            pointer-events: none; 
+            border-color: #555 !important;
+            box-shadow: none !important;
+        }
+
+        .lock-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: #888;
+            display: none;
+        }
+        
+        .locked .lock-icon { display: block; }
+        .locked .card-icon { display: none; }
+        .locked .card-desc { display: none; }
+        .locked .progress-text { display: none; }
+
+        .progress-text {
+            margin-top: 15px;
+            font-weight: bold;
+            color: var(--primary-neon);
+            font-size: 1.1rem;
+            text-shadow: 0 0 5px var(--primary-neon);
+        }
+
+        /* Card Styles - Reused Palette */
+        .card-1 { border-color: var(--primary-neon); box-shadow: 0 0 10px var(--primary-neon) inset; }
+        .card-1:hover { box-shadow: 0 0 25px var(--primary-neon), 0 0 10px var(--primary-neon) inset; }
+        
+        .card-2 { border-color: var(--success); box-shadow: 0 0 10px var(--success) inset; }
+        .card-2:hover { box-shadow: 0 0 25px var(--success), 0 0 10px var(--success) inset; }
+
+        .card-3 { border-color: var(--tertiary-neon); box-shadow: 0 0 10px var(--tertiary-neon) inset; }
+        .card-3:hover { box-shadow: 0 0 25px var(--tertiary-neon), 0 0 10px var(--tertiary-neon) inset; }
+
+        .card-4 { border-color: var(--secondary-neon); box-shadow: 0 0 10px var(--secondary-neon) inset; }
+        .card-4:hover { box-shadow: 0 0 25px var(--secondary-neon), 0 0 10px var(--secondary-neon) inset; }
+
+        .card-5 { border-color: var(--quaternary-neon); box-shadow: 0 0 10px var(--quaternary-neon) inset; }
+        .card-5:hover { box-shadow: 0 0 25px var(--quaternary-neon), 0 0 10px var(--quaternary-neon) inset; }
+
+        .card-6 { border-color: #ff0055; box-shadow: 0 0 10px #ff0055 inset; }
+        .card-6:hover { box-shadow: 0 0 25px #ff0055, 0 0 10px #ff0055 inset; }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            z-index: 2;
+        }
+
+        .card-desc {
+            font-size: 1rem;
+            color: #ddd;
+            opacity: 0;
+            max-height: 0;
+            transition: all 0.4s ease;
+            transform: translateY(20px);
+            z-index: 2;
+        }
+
+        .game-card:hover .card-desc {
+            opacity: 1;
+            max-height: 100px;
+            transform: translateY(0);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+
+        /* --- GAME UI STYLES --- */
+        #game-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 100vh;
+            padding-top: 60px;
+            padding-bottom: 40px;
+        }
+
+        .hud {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        .hud-item {
+            border: 2px solid #fff;
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            transition: box-shadow 0.5s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        .calc-grid {
+            display: grid;
+            gap: var(--gap-size);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: var(--font-size-grid);
+            font-weight: bold;
+        }
+
+        .row-retenues {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: subgrid;
+            height: calc(var(--cell-size) * 0.8);
+            margin-bottom: 2px;
+        }
+
+        .retenue-bubble {
+            width: calc(var(--cell-size) * 0.7);
+            height: calc(var(--cell-size) * 0.7);
+            line-height: calc(var(--cell-size) * 0.7);
+            border-radius: 50%;
+            margin: 0 auto;
+            text-align: center;
+            font-size: calc(var(--font-size-grid) * 0.7);
+            transition: all 0.2s;
+        }
+
+        .bubble-fixed {
+            background: rgba(255, 255, 255, 0.05);
+            opacity: 0;
+        }
+        .bubble-fixed.visible { opacity: 1; }
+
+        .bubble-input {
+            background: transparent;
+            border: 1px solid #555;
+            color: #888;
+            outline: none;
+            padding: 0;
+        }
+        .bubble-input:focus { transform: scale(1.2); background: rgba(255,255,255,0.1); }
+
+        /* THEME COULEURS ADDITION */
+        .theme-retenue { border-color: var(--tertiary-neon); color: var(--tertiary-neon); box-shadow: 0 0 5px var(--tertiary-neon); }
+        .text-retenue { color: var(--tertiary-neon); }
+        
+        .theme-result { border-color: var(--primary-neon); color: var(--primary-neon); box-shadow: 0 0 5px var(--primary-neon); }
+
+        .digit { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            height: var(--cell-size); 
+            width: var(--cell-size);
+        }
+        
+        .operator { color: #fff; font-weight: bold; }
+        .separator { grid-column: 1 / -1; height: 2px; background-color: #fff; margin: 5px 0; }
+
+        .answer-input {
+            width: var(--cell-size); 
+            height: var(--cell-size);
+            background: var(--card-bg);
+            border: 1px solid #555;
+            color: #fff;
+            font-size: var(--font-size-grid);
+            text-align: center;
+            border-radius: 5px;
+            outline: none;
+            padding: 0;
+        }
+        .answer-input:focus { background: #2a2a4e; border-color: #fff; }
+
+        /* ERROR & SOLUTION STYLES */
+        .input-error {
+            background-color: rgba(255, 0, 0, 0.2) !important;
+            border-color: #f00 !important;
+            box-shadow: 0 0 10px #f00 !important;
+            color: #f00 !important;
+        }
+        
+        .input-solution {
+            color: #0f0 !important;
+            border-color: #0f0 !important;
+            background-color: rgba(0, 255, 0, 0.1) !important;
+            box-shadow: 0 0 10px #0f0 !important;
+        }
+
+        button {
+            padding: 10px 25px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin: 5px;
+        }
+        .btn-validate { background-color: var(--primary-neon); color: #000; box-shadow: 0 0 10px var(--primary-neon); }
+        .btn-validate:hover { transform: scale(1.05); }
+        
+        .btn-next { background-color: var(--success); color: #000; box-shadow: 0 0 10px var(--success); display: none; }
+        
+        .btn-back { 
+            position: absolute; top: 20px; left: 20px; 
+            background: transparent; border: 1px solid #fff; color: #fff;
+            font-size: 0.9rem; padding: 5px 15px;
+            z-index: 10;
+        }
+        .btn-back:hover { background: rgba(255,255,255,0.1); }
+
+        .message { height: 30px; margin-top: 15px; font-weight: bold; white-space: nowrap; max-width: 90%; overflow: hidden; text-overflow: ellipsis; }
+        .correct { color: var(--success); text-shadow: 0 0 10px var(--success); }
+        .wrong { color: var(--error); text-shadow: 0 0 10px var(--error); }
+        .warning { color: var(--tertiary-neon); text-shadow: 0 0 10px var(--tertiary-neon); }
+
+        .timer-container {
+            width: 100%; height: 8px; background: #333; margin-top: 20px; border-radius: 5px; overflow: hidden;
+        }
+        .timer-bar { height: 100%; width: 100%; background: #0f0; transition: width 1s linear, background 0.5s; }
+
+    </style>
+</head>
+<body>
+
+    <!-- MENU SCREEN -->
+    <div id="menu-screen">
+        <h1 class="main-title">Addition Posée</h1>
+        <div class="cards-container">
+            <!-- Game 1 -->
+            <div class="game-card card-1" id="level-card-1" onclick="startGame(1)">
+                <!-- No lock icon -->
+                <div class="card-icon">★</div>
+                <div class="card-title">Initiation</div>
+                <div class="progress-text" id="prog-1">0/5</div>
+                <div class="card-desc">2 nombres (2 chiffres). Retenues auto.</div>
+            </div>
+            <!-- Game 2 -->
+            <div class="game-card card-2" id="level-card-2" onclick="startGame(2)">
+                <div class="card-icon">★★</div>
+                <div class="card-title">Apprenti</div>
+                <div class="progress-text" id="prog-2">0/5</div>
+                <div class="card-desc">2 nombres (2 chiffres). Retenues manuelles !</div>
+            </div>
+            <!-- Game 3 -->
+            <div class="game-card card-3" id="level-card-3" onclick="startGame(3)">
+                <div class="card-icon">★★★</div>
+                <div class="card-title">Confirmé</div>
+                <div class="progress-text" id="prog-3">0/5</div>
+                <div class="card-desc">2 nombres (3 chiffres). Retenues auto.</div>
+            </div>
+            <!-- Game 4 -->
+            <div class="game-card card-4" id="level-card-4" onclick="startGame(4)">
+                <div class="card-icon">★★★★</div>
+                <div class="card-title">Expert</div>
+                <div class="progress-text" id="prog-4">0/5</div>
+                <div class="card-desc">2 nombres (3 chiffres). Tout manuel.</div>
+            </div>
+            <!-- Game 5 -->
+            <div class="game-card card-5" id="level-card-5" onclick="startGame(5)">
+                <div class="card-icon">★★★★★</div>
+                <div class="card-title">Maître</div>
+                <div class="progress-text" id="prog-5">0/5</div>
+                <div class="card-desc">3 nombres (3 chiffres). Retenues auto.</div>
+            </div>
+             <!-- Game 6 -->
+             <div class="game-card card-6" id="level-card-6" onclick="startGame(6)">
+                <div class="card-icon">👑</div>
+                <div class="card-title">Légende</div>
+                <div class="progress-text" id="prog-6">0/5</div>
+                <div class="card-desc">3 nombres (4 chiffres). Défi manuel !</div>
+            </div>
+        </div>
+        <button style="margin-top: 30px; background: transparent; border: 1px solid #555; color: #777; font-size: 0.8rem;" onclick="resetProgress()">Réinitialiser la progression</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen">
+        <button class="btn-back" onclick="showMenu()">← Menu</button>
+        <h1 id="game-title">Titre du Jeu</h1>
+
+        <div class="hud">
+            <div class="hud-item" id="level-progress-display">Progression: 0/5</div>
+            <div class="hud-item" id="score-display">Score: 0</div>
+            <div class="hud-item" id="timer-display">00:00</div>
+        </div>
+
+        <div class="game-container">
+            <div class="calc-grid" id="grid"></div>
+
+            <div class="controls">
+                <button class="btn-validate" onclick="checkAnswer()">Valider</button>
+                <button class="btn-next" onclick="nextLevel()">Suivant</button>
+            </div>
+
+            <div class="message" id="message-area"></div>
+            
+            <div class="timer-container">
+                <div class="timer-bar" id="visual-timer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- GLOBAL VARIABLES ---
+        let config = {
+            levelIndex: 1, 
+            nbTerms: 2,         // 2 or 3 numbers to add
+            maxDigits: 2,       // Digits per number
+            manualCarries: false,
+            cols: 4
+        };
+        let currentProblem = {};
+        let score = 0;
+        let startTime;
+        let timerInterval;
+        let isGameActive = false;
+
+        // PROGRESSION STATE (Key: additions_progress_no_block_v1)
+        // Note: Using a new key so it doesn't conflict with any "blocked" version if it exists
+        let playerProgress = {
+            wins: {1:0, 2:0, 3:0, 4:0, 5:0, 6:0}
+        };
+
+        // Constants
+        const MAX_TIME_MS = 300000;
+        const WINS_TO_COMPLETE = 5;
+
+        // --- INIT ---
+        window.onload = function() {
+            loadProgress();
+            updateMenuUI();
+        };
+
+        function loadProgress() {
+            const saved = localStorage.getItem('additions_progress_no_block_v1');
+            if (saved) {
+                playerProgress = JSON.parse(saved);
+            }
+        }
+
+        function saveProgress() {
+            localStorage.setItem('additions_progress_no_block_v1', JSON.stringify(playerProgress));
+        }
+
+        function resetProgress() {
+            if(confirm("Effacer toute la progression ?")) {
+                playerProgress = { wins: {1:0, 2:0, 3:0, 4:0, 5:0, 6:0} };
+                saveProgress();
+                updateMenuUI();
+            }
+        }
+
+        function updateMenuUI() {
+            for (let i = 1; i <= 6; i++) {
+                const card = document.getElementById(`level-card-${i}`);
+                const progText = document.getElementById(`prog-${i}`);
+                
+                // NO LOCKING LOGIC - All cards accessible
+                card.classList.remove('locked');
+
+                // Progress Text logic
+                const w = playerProgress.wins[i] || 0;
+                if (w >= WINS_TO_COMPLETE) {
+                    progText.textContent = "COMPLÉTÉ ✅";
+                    progText.style.color = "#0f0";
+                } else {
+                    progText.textContent = `${w}/${WINS_TO_COMPLETE}`;
+                    progText.style.color = "var(--primary-neon)";
+                }
+            }
+        }
+
+        // --- MENU LOGIC ---
+        function showMenu() {
+            clearInterval(timerInterval);
+            updateMenuUI();
+            document.getElementById('menu-screen').style.display = 'flex';
+            document.getElementById('game-screen').style.display = 'none';
+        }
+
+        function startGame(level) {
+            // NO BLOCKING CHECK
+            
+            score = 0;
+            document.getElementById('score-display').textContent = "Score: 0";
+            
+            // Configuration du niveau
+            config.levelIndex = level;
+            switch(level) {
+                // L1: 2 terms, 2 digits, auto
+                case 1: config = { ...config, nbTerms: 2, maxDigits: 2, manualCarries: false, cols: 3, title: "Initiation" }; break;
+                // L2: 2 terms, 2 digits, manual
+                case 2: config = { ...config, nbTerms: 2, maxDigits: 2, manualCarries: true, cols: 3, title: "Apprenti" }; break;
+                // L3: 2 terms, 3 digits, auto
+                case 3: config = { ...config, nbTerms: 2, maxDigits: 3, manualCarries: false, cols: 4, title: "Confirmé" }; break;
+                // L4: 2 terms, 3 digits, manual
+                case 4: config = { ...config, nbTerms: 2, maxDigits: 3, manualCarries: true, cols: 4, title: "Expert" }; break;
+                // L5: 3 terms, 3 digits, auto
+                case 5: config = { ...config, nbTerms: 3, maxDigits: 3, manualCarries: false, cols: 4, title: "Maître" }; break;
+                // L6: 3 terms, 4 digits, manual (Legend)
+                case 6: config = { ...config, nbTerms: 3, maxDigits: 4, manualCarries: true, cols: 5, title: "Légende" }; break;
+            }
+
+            document.getElementById('game-title').textContent = config.title;
+            // Display progress
+            const wins = playerProgress.wins[level] || 0;
+            const displayWins = wins >= WINS_TO_COMPLETE ? WINS_TO_COMPLETE : wins;
+            document.getElementById('level-progress-display').textContent = `Progression: ${displayWins}/${WINS_TO_COMPLETE}`;
+
+            document.getElementById('menu-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+
+            // Apply Grid layout
+            const grid = document.getElementById('grid');
+            grid.style.gridTemplateColumns = `repeat(${config.cols}, var(--cell-size))`;
+
+            nextLevel();
+        }
+
+        // --- MATH LOGIC ---
+        function generateProblem() {
+            const terms = [];
+            let total = 0;
+            
+            // Min/Max for random number generation
+            // maxDigits = 2 => 10 to 99
+            const min = Math.pow(10, config.maxDigits - 1);
+            const max = Math.pow(10, config.maxDigits) - 1;
+
+            for(let i=0; i<config.nbTerms; i++) {
+                const val = Math.floor(Math.random() * (max - min + 1)) + min;
+                terms.push(val);
+                total += val;
+            }
+
+            return {
+                terms: terms,
+                result: total
+            };
+        }
+
+        function calculateCarries(terms) {
+            let currentCarry = 0;
+            let carries = {};
+            // Iterate from right (power 0) to left (power cols-1)
+            // Visual grid index: COLS-1 is units.
+            
+            for(let i=0; i<config.cols; i++) {
+                // i is the power of 10
+                let columnSum = currentCarry;
+                
+                terms.forEach((t) => {
+                    // Extract digit at power i
+                    // Example: 123. Power 0 (units) -> 3. Power 1 -> 2.
+                    const digit = Math.floor(t / Math.pow(10, i)) % 10;
+                    columnSum += digit;
+                });
+
+                const newCarry = Math.floor(columnSum / 10);
+                
+                if (newCarry > 0) {
+                    // Visual column index for the bubble
+                    // If we are at power 0 (units), the carry goes to power 1 (tens).
+                    // Visual index for power 1 is (COLS - 1) - 1.
+                    const targetCol = (config.cols - 1) - i - 1;
+                    if (targetCol >= 0) {
+                        carries[targetCol] = newCarry;
+                    }
+                }
+                currentCarry = newCarry;
+            }
+            return carries;
+        }
+
+        // --- RENDERING ---
+        function renderGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            const COLS = config.cols;
+            const prob = currentProblem;
+            
+            // 1. Calculate Expected Carries
+            const carriesMap = calculateCarries(prob.terms);
+
+            // 2. Render Carry Row (Top)
+            const rowC = document.createElement('div');
+            rowC.className = 'row-retenues';
+            for(let i=0; i<COLS; i++) {
+                // Last column (Units) never has a carry bubble above it
+                if (i === COLS - 1) {
+                    const spacer = document.createElement('div');
+                    spacer.className = 'retenue-bubble'; 
+                    rowC.appendChild(spacer);
+                    continue;
+                }
+
+                let el;
+                if (config.manualCarries) {
+                    el = document.createElement('input');
+                    el.className = `retenue-bubble bubble-input theme-retenue`;
+                    el.type = 'tel'; el.maxLength = 1;
+                    el.id = `rc-${i}`;
+                } else {
+                    el = document.createElement('div');
+                    el.className = `retenue-bubble bubble-fixed theme-retenue`;
+                    if (carriesMap[i]) {
+                        el.textContent = carriesMap[i];
+                        el.classList.add('visible');
+                    }
+                }
+                rowC.appendChild(el);
+            }
+            grid.appendChild(rowC);
+
+            // 3. Render Terms Rows
+            prob.terms.forEach((val, idx) => {
+                const isLast = (idx === prob.terms.length - 1);
+                
+                // For last term, add Operator "+" at the start
+                if (isLast) {
+                    renderOperatorRow(val.toString(), '+');
+                } else {
+                    renderNumberRow(val.toString());
+                }
+            });
+
+            // 4. Separator
+            addSeparator();
+
+            // 5. Result Row (Inputs)
+            renderInputRow('res', false, 'theme-result', prob.result);
+
+
+            // --- HELPERS ---
+            function renderNumberRow(str) {
+                const arr = Array(COLS).fill('');
+                // Fill from right
+                for(let i=0; i<str.length; i++) arr[COLS-1-i] = str[str.length-1-i];
+                
+                arr.forEach(char => {
+                    const d = document.createElement('div');
+                    d.className = 'digit';
+                    if(char) d.textContent = char;
+                    grid.appendChild(d);
+                });
+            }
+
+            function renderOperatorRow(str, opSymbol) {
+                const arr = Array(COLS).fill('');
+                // Operator at col 0
+                arr[0] = opSymbol; 
+                // Fill number from right
+                for(let i=0; i<str.length; i++) arr[COLS-1-i] = str[str.length-1-i];
+
+                arr.forEach((char, idx) => {
+                    const d = document.createElement('div');
+                    d.className = 'digit';
+                    if (idx === 0) {
+                        d.innerHTML = `<span class="operator">${opSymbol}</span>`;
+                    } else if (char) {
+                        d.textContent = char;
+                    }
+                    grid.appendChild(d);
+                });
+            }
+
+            function addSeparator() {
+                const s = document.createElement('div');
+                s.className = 'separator';
+                grid.appendChild(s);
+            }
+
+            function renderInputRow(idPrefix, hasFixedZeros, themeClass, val) {
+                const valStr = val.toString();
+                const digitCount = valStr.length;
+
+                for(let i=0; i<COLS; i++) {
+                    const power = COLS - 1 - i;
+                    // In addition, usually no fixed zeros like in mult.
+                    // We just check if the result has a digit at this power.
+                    // Visual power 0 is at col index COLS-1.
+                    
+                    let isInput = false;
+                    // Check if this column needs a digit based on result length
+                    if (power < digitCount) isInput = true;
+
+                    if (isInput) {
+                        const inp = document.createElement('input');
+                        inp.className = 'answer-input';
+                        if (themeClass) inp.style.borderColor = `var(--${themeClass.replace('theme-','')}-neon)`; 
+                        inp.type = 'tel'; inp.maxLength = 1;
+                        inp.id = `${idPrefix}-${power}`;
+                        grid.appendChild(inp);
+                    } else {
+                        // Spacer
+                        const s = document.createElement('div');
+                        grid.appendChild(s);
+                    }
+                }
+            }
+        }
+
+        // --- GAME LOOP ---
+        function startTimer() {
+            startTime = Date.now();
+            const bar = document.getElementById('visual-timer');
+            const disp = document.getElementById('timer-display');
+            const cont = document.querySelector('.game-container');
+
+            const update = () => {
+                if (!isGameActive) return;
+                const elapsed = Date.now() - startTime;
+                
+                if (elapsed >= MAX_TIME_MS) {
+                    clearInterval(timerInterval);
+                    isGameActive = false;
+                    document.getElementById('message-area').textContent = "Temps écoulé ! Voici la correction.";
+                    document.getElementById('message-area').className = "message wrong";
+                    showSolution();
+                    document.querySelector('.btn-validate').style.display = 'none';
+                    document.querySelector('.btn-next').style.display = 'block';
+                    return;
+                }
+
+                const sec = Math.floor(elapsed/1000);
+                disp.textContent = `${Math.floor(sec/60)}:${(sec%60).toString().padStart(2,'0')}`;
+
+                let pct = 100 - (elapsed / MAX_TIME_MS * 100);
+                if (pct < 0) pct = 0;
+                bar.style.width = `${pct}%`;
+
+                let color = '#00ff00';
+                if (elapsed > 45000) color = '#ffff00';
+                if (elapsed > 90000) color = '#ffa500';
+                if (elapsed > 130000) color = '#ff0000';
+
+                bar.style.background = color;
+                bar.style.boxShadow = `0 0 15px ${color}`;
+                cont.style.boxShadow = `0 0 20px ${color}, 0 0 60px ${color}, inset 0 0 30px ${color}40`;
+            };
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(update, 100);
+            update();
+        }
+
+        // --- VALIDATION HELPER ---
+        function validateInputs(highlight = true, autoFix = false) {
+            let allCorrect = true;
+            const COLS = config.cols;
+
+            // 1. Expected Data
+            const carriesMap = calculateCarries(currentProblem.terms);
+            const resVal = currentProblem.result;
+            const resStr = resVal.toString();
+
+            // Helper
+            const verifyCell = (id, expectedVal) => {
+                const el = document.getElementById(id);
+                if (!el) return true; // Cell doesn't exist (spacer)
+                
+                if (autoFix) {
+                    el.value = expectedVal;
+                    el.classList.add('input-solution');
+                    el.classList.remove('input-error');
+                    el.disabled = true;
+                    return true;
+                }
+
+                const isCarry = el.classList.contains('retenue-bubble');
+                const valStr = el.value.trim();
+
+                if (valStr === '') {
+                    // Empty carry bubble => 0. Empty result => Error.
+                    if (isCarry) {
+                        if (expectedVal === 0) {
+                            el.classList.remove('input-error');
+                            return true;
+                        } else {
+                            if (highlight) el.classList.add('input-error');
+                            return false;
+                        }
+                    } else {
+                        // Main input empty
+                        if (highlight) el.classList.add('input-error');
+                        return false;
+                    }
+                }
+
+                const userVal = parseInt(valStr);
+                if (userVal !== expectedVal) {
+                    if (highlight) {
+                        el.classList.add('input-error');
+                        el.classList.remove('input-solution');
+                    }
+                    return false;
+                } else {
+                    el.classList.remove('input-error');
+                    return true;
+                }
+            };
+
+            // 2. Check Carries (Manual only)
+            if (config.manualCarries) {
+                for(let i=0; i<COLS; i++) {
+                    // Skip units col (COLS-1) if it doesn't have an input (it shouldn't)
+                    if (i === COLS - 1) continue; 
+                    
+                    const expected = carriesMap[i] || 0;
+                    if(!verifyCell(`rc-${i}`, expected)) allCorrect = false;
+                }
+            }
+
+            // 3. Check Result
+            for(let p=0; p<COLS; p++) {
+                // p is the power. 0 = units.
+                if (p < resStr.length) {
+                    const expectedDigit = Math.floor(resVal / Math.pow(10, p)) % 10;
+                    if(!verifyCell(`res-${p}`, expectedDigit)) allCorrect = false;
+                } else {
+                    // Implicitly checked by existence of spacer vs input in renderGrid
+                }
+            }
+
+            return allCorrect;
+        }
+
+        function showSolution() {
+            validateInputs(false, true); 
+        }
+
+        function checkAnswer() {
+            if (!isGameActive) return;
+            const msg = document.getElementById('message-area');
+            const cont = document.querySelector('.game-container');
+
+            const isCorrect = validateInputs(true, false);
+
+            if (isCorrect) {
+                isGameActive = false;
+                clearInterval(timerInterval);
+                score += 100;
+                document.getElementById('score-display').textContent = `Score: ${score}`;
+                
+                // Progression
+                const lvl = config.levelIndex;
+                playerProgress.wins[lvl]++;
+                saveProgress();
+                
+                // Messages - Since no locking, just celebration
+                msg.textContent = "Bravo ! Excellent travail !";
+                msg.className = "message correct";
+                cont.style.boxShadow = "0 0 50px #0f0, inset 0 0 20px #0f0";
+                
+                // Update text
+                const wins = playerProgress.wins[lvl];
+                const displayWins = wins >= WINS_TO_COMPLETE ? WINS_TO_COMPLETE : wins;
+                document.getElementById('level-progress-display').textContent = `Progression: ${displayWins}/${WINS_TO_COMPLETE}`;
+
+                document.querySelector('.btn-validate').style.display = 'none';
+                document.querySelector('.btn-next').style.display = 'block';
+            } else {
+                msg.textContent = "Il y a des erreurs (en rouge). Corrige-les !";
+                msg.className = "message wrong";
+                cont.style.transform = "translateX(10px)";
+                setTimeout(()=>cont.style.transform="translateX(0)", 200);
+            }
+        }
+
+        function nextLevel() {
+            isGameActive = true;
+            currentProblem = generateProblem();
+            renderGrid();
+            document.querySelector('.btn-validate').style.display = 'block';
+            document.querySelector('.btn-next').style.display = 'none';
+            document.getElementById('message-area').textContent = '';
+            startTimer();
+        }
+
+    </script>
+</body>
+</html>

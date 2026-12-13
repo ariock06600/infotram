@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Infotram — Portail informatique CE1 à 6ème</title>
+    <meta
+      name="description"
+      content="Portail informatique rétro-néon pour les élèves de 7 à 12 ans : trouve ta classe selon le jour, découvre tes activités et accède aux missions Quand j'ai fini."
+    />
+    <meta property="og:title" content="Infotram — Portail informatique CE1 à 6ème" />
+    <meta
+      property="og:description"
+      content="Portail informatique rétro-néon pour les élèves de 7 à 12 ans : trouve ta classe selon le jour, découvre tes activités et accède aux missions Quand j'ai fini."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Chakra+Petch:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('infotram-theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-[#f3f6ff] text-[#111633] dark:bg-[#070a1c] dark:text-[#f4f7ff] antialiased selection:bg-fuchsia-500/30">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
