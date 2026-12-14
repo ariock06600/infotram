@@ -1,0 +1,607 @@
+import { useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  Award,
+  BookOpen,
+  Bot,
+  Check,
+  ClipboardCheck,
+  Copyright,
+  Cpu,
+  Database,
+  ExternalLink,
+  FileText,
+  FolderOpen,
+  Gamepad2,
+  Globe,
+  HeartHandshake,
+  Keyboard,
+  Lock,
+  MessageSquare,
+  Presentation,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  Users,
+} from 'lucide-react';
+import {
+  countCm2GroupDone,
+  ETAPES_PROGRAMME_CM2,
+  type EtatSuiviCm2,
+  getNextCm2CourseForGroup,
+  type GroupeCm2,
+  type IconeCoursCm2,
+  loadCm2Progress,
+  PROGRAMME_ANNUEL_CM2,
+  saveCm2Progress,
+  toggleCm2CourseGroup,
+} from '../config/programmeCm2';
+import { NEON_PALETTE } from '../utils/neonPalette';
+
+type FiltreProgrammeCm2 = 'tous' | 'reste-g1' | 'reste-g2' | 'termines';
+
+interface ProgrammeCm2SectionProps {
+  classId: string;
+  classNom: string;
+}
+
+function renderCourseIcon(icone: IconeCoursCm2, className: string) {
+  switch (icone) {
+    case 'keyboard':
+      return <Keyboard className={className} aria-hidden="true" />;
+    case 'copyright':
+      return <Copyright className={className} aria-hidden="true" />;
+    case 'shield':
+      return <ShieldCheck className={className} aria-hidden="true" />;
+    case 'globe':
+      return <Globe className={className} aria-hidden="true" />;
+    case 'users':
+      return <Users className={className} aria-hidden="true" />;
+    case 'database':
+      return <Database className={className} aria-hidden="true" />;
+    case 'sliders':
+      return <SlidersHorizontal className={className} aria-hidden="true" />;
+    case 'bot':
+      return <Bot className={className} aria-hidden="true" />;
+    case 'file-text':
+      return <FileText className={className} aria-hidden="true" />;
+    case 'heart':
+      return <HeartHandshake className={className} aria-hidden="true" />;
+    case 'alert':
+      return <AlertTriangle className={className} aria-hidden="true" />;
+    case 'search':
+      return <Search className={className} aria-hidden="true" />;
+    case 'folder':
+      return <FolderOpen className={className} aria-hidden="true" />;
+    case 'message':
+      return <MessageSquare className={className} aria-hidden="true" />;
+    case 'lock':
+      return <Lock className={className} aria-hidden="true" />;
+    case 'cpu':
+      return <Cpu className={className} aria-hidden="true" />;
+    case 'gamepad':
+      return <Gamepad2 className={className} aria-hidden="true" />;
+    case 'sparkles':
+      return <Sparkles className={className} aria-hidden="true" />;
+    case 'presentation':
+      return <Presentation className={className} aria-hidden="true" />;
+    case 'book':
+      return <BookOpen className={className} aria-hidden="true" />;
+  }
+}
+
+export function ProgrammeCm2Section({
+  classId,
+  classNom,
+}: ProgrammeCm2SectionProps) {
+  const [progress, setProgress] = useState<EtatSuiviCm2>(() =>
+    loadCm2Progress(classId)
+  );
+  const [filter, setFilter] = useState<FiltreProgrammeCm2>('tous');
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  // Reload saved progress whenever switching between CM2 1, CM2 2, CM2 3
+  useEffect(() => {
+    setProgress(loadCm2Progress(classId));
+    setFilter('tous');
+    setConfirmReset(false);
+  }, [classId]);
+
+  function handleToggle(courseId: string, group: GroupeCm2) {
+    setProgress((prev) => {
+      const next = toggleCm2CourseGroup(prev, courseId, group);
+      saveCm2Progress(classId, next);
+      return next;
+    });
+    setConfirmReset(false);
+  }
+
+  function handleResetAll() {
+    const empty: EtatSuiviCm2 = {};
+    setProgress(empty);
+    saveCm2Progress(classId, empty);
+    setConfirmReset(false);
+  }
+
+  const totalCourses = PROGRAMME_ANNUEL_CM2.length;
+  const doneG1 = countCm2GroupDone(progress, 'g1');
+  const doneG2 = countCm2GroupDone(progress, 'g2');
+  const doneBoth = PROGRAMME_ANNUEL_CM2.filter(
+    (c) => progress[c.id]?.g1 && progress[c.id]?.g2
+  ).length;
+  const pctG1 = Math.round((doneG1 / totalCourses) * 100);
+  const pctG2 = Math.round((doneG2 / totalCourses) * 100);
+  const nextG1 = getNextCm2CourseForGroup(progress, 'g1');
+  const nextG2 = getNextCm2CourseForGroup(progress, 'g2');
+  const hasAnyChecked = doneG1 > 0 || doneG2 > 0;
+
+  const filterTabs: { id: FiltreProgrammeCm2; label: string }[] = [
+    { id: 'tous', label: `Tous les cours (${totalCourses})` },
+    { id: 'reste-g1', label: `À faire · Groupe 1 (${totalCourses - doneG1})` },
+    { id: 'reste-g2', label: `À faire · Groupe 2 (${totalCourses - doneG2})` },
+    { id: 'termines', label: `Terminés · 2 groupes (${doneBoth})` },
+  ];
+
+  function matchesFilter(courseId: string): boolean {
+    const state = progress[courseId] ?? { g1: false, g2: false };
+    switch (filter) {
+      case 'reste-g1':
+        return !state.g1;
+      case 'reste-g2':
+        return !state.g2;
+      case 'termines':
+        return state.g1 && state.g2;
+      default:
+        return true;
+    }
+  }
+
+  const visibleChapters = ETAPES_PROGRAMME_CM2.map((etape) => ({
+    etape,
+    cours: PROGRAMME_ANNUEL_CM2.filter(
+      (c) => c.etapeId === etape.id && matchesFilter(c.id)
+    ),
+  })).filter((item) => item.cours.length > 0);
+
+  return (
+    <section aria-labelledby="programme-cm2-titre" className="mt-10">
+      {/* Section Heading */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2
+            id="programme-cm2-titre"
+            className="font-display text-2xl sm:text-3xl font-bold text-[#111633] dark:text-white"
+          >
+            Programme de l’année · {classNom}
+          </h2>
+          <p className="mt-1 text-base text-[#3b4778] dark:text-[#b7c5f0]">
+            Suivi des {totalCourses} cours d’informatique (présentations, quiz et parcours Pix Junior) : coche la case dès qu’un cours est fait par le Groupe 1 ou le Groupe 2.
+          </p>
+        </div>
+      </div>
+
+      {/* Dual Group Progress Overview */}
+      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Groupe 1 Card (Cyan) */}
+        <div className="overflow-hidden rounded-2xl border border-[#007a99]/35 bg-white shadow-sm dark:border-[#00e5ff]/45 dark:bg-[#0b112e]">
+          <div className="h-1.5 w-full bg-[#007a99] dark:bg-[#00e5ff]" aria-hidden="true" />
+          <div className="p-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#e6f9ff] text-[#007a99] dark:bg-[#00e5ff]/15 dark:text-[#33efff]">
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <h3 className="font-display text-xl font-bold text-[#006b87] dark:text-[#33efff]">
+                  Groupe 1
+                </h3>
+              </div>
+              <span className="font-display text-lg font-bold text-[#111633] dark:text-white tabular-nums">
+                {doneG1} / {totalCourses}{' '}
+                <span className="text-sm font-normal text-[#4a578a] dark:text-[#9eb0e6]">
+                  ({pctG1}%)
+                </span>
+              </span>
+            </div>
+
+            <div
+              role="progressbar"
+              aria-label="Avancement du Groupe 1"
+              aria-valuenow={doneG1}
+              aria-valuemin={0}
+              aria-valuemax={totalCourses}
+              className="mt-3.5 h-3 w-full overflow-hidden rounded-full bg-[#e3ecfa] dark:bg-[#172252]"
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#007a99] to-[#00b8d4] dark:from-[#00c4e0] dark:to-[#54f5ff] transition-all duration-300"
+                style={{ width: `${pctG1}%` }}
+              />
+            </div>
+
+            <p className="mt-3 text-sm text-[#354173] dark:text-[#c7d4fa] truncate">
+              {nextG1 ? (
+                <>
+                  <span className="font-bold text-[#006b87] dark:text-[#4ef2ff]">
+                    Prochain :
+                  </span>{' '}
+                  Cours N° {nextG1.numero} — {nextG1.titre}
+                </>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">
+                  <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Programme terminé pour le Groupe 1 !
+                </span>
+              )}
+            </p>
+          </div>
+        </div>
+
+        {/* Groupe 2 Card (Magenta) */}
+        <div className="overflow-hidden rounded-2xl border border-[#c8148c]/35 bg-white shadow-sm dark:border-[#ff2bd6]/45 dark:bg-[#0b112e]">
+          <div className="h-1.5 w-full bg-[#c8148c] dark:bg-[#ff2bd6]" aria-hidden="true" />
+          <div className="p-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#fff0fa] text-[#c8148c] dark:bg-[#ff2bd6]/15 dark:text-[#ff78e6]">
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <h3 className="font-display text-xl font-bold text-[#a60e73] dark:text-[#ff78e6]">
+                  Groupe 2
+                </h3>
+              </div>
+              <span className="font-display text-lg font-bold text-[#111633] dark:text-white tabular-nums">
+                {doneG2} / {totalCourses}{' '}
+                <span className="text-sm font-normal text-[#4a578a] dark:text-[#9eb0e6]">
+                  ({pctG2}%)
+                </span>
+              </span>
+            </div>
+
+            <div
+              role="progressbar"
+              aria-label="Avancement du Groupe 2"
+              aria-valuenow={doneG2}
+              aria-valuemin={0}
+              aria-valuemax={totalCourses}
+              className="mt-3.5 h-3 w-full overflow-hidden rounded-full bg-[#f5e3f2] dark:bg-[#2a1746]"
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#b81280] to-[#e62ea9] dark:from-[#e61ec2] dark:to-[#ff7ae6] transition-all duration-300"
+                style={{ width: `${pctG2}%` }}
+              />
+            </div>
+
+            <p className="mt-3 text-sm text-[#354173] dark:text-[#c7d4fa] truncate">
+              {nextG2 ? (
+                <>
+                  <span className="font-bold text-[#a60e73] dark:text-[#ff78e6]">
+                    Prochain :
+                  </span>{' '}
+                  Cours N° {nextG2.numero} — {nextG2.titre}
+                </>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">
+                  <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Programme terminé pour le Groupe 2 !
+                </span>
+              )}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Tabs + Inline Reset Control */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="group"
+          aria-label="Filtrer les cours CM2"
+          className="flex flex-wrap items-center gap-2"
+        >
+          {filterTabs.map((tab) => {
+            const active = filter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilter(tab.id)}
+                className={`min-h-10 rounded-lg px-3.5 py-2 text-sm font-bold transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
+                  active
+                    ? 'bg-[#111633] text-white dark:bg-white dark:text-[#070a1c]'
+                    : 'border border-[#c3cef2] bg-white text-[#25305c] hover:bg-[#edf2ff] dark:border-[#2c3b7a] dark:bg-[#0d1436] dark:text-[#d8e3ff] dark:hover:bg-[#162052]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {hasAnyChecked && (
+          <div className="flex items-center gap-2">
+            {confirmReset ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleResetAll}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-2 text-xs sm:text-sm font-bold text-white hover:bg-rose-700 transition-colors cursor-pointer"
+                >
+                  Confirmer la remise à zéro
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className="inline-flex min-h-10 items-center rounded-lg border border-[#c3cef2] bg-white px-3 py-2 text-xs sm:text-sm font-bold text-[#25305c] hover:bg-[#edf2ff] dark:border-[#2c3b7a] dark:bg-[#0d1436] dark:text-[#d8e3ff] cursor-pointer"
+                >
+                  Annuler
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmReset(true)}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#c3cef2] bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-[#4a578a] hover:border-rose-400 hover:text-rose-700 dark:border-[#2c3b7a] dark:bg-[#0d1436] dark:text-[#9eb0e6] dark:hover:border-rose-400/70 dark:hover:text-rose-300 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Tout décocher</span>
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Course List Grouped by Stage */}
+      {visibleChapters.length === 0 ? (
+        <div className="mt-6 rounded-2xl border border-[#cfd7f5] bg-white p-8 text-center dark:border-[#24326e] dark:bg-[#0c1230]">
+          <Sparkles
+            className="mx-auto h-10 w-10 text-[#007a99] dark:text-[#00e5ff]"
+            aria-hidden="true"
+          />
+          <p className="mt-3 font-display text-xl font-bold text-[#111633] dark:text-white">
+            Aucun cours dans ce filtre
+          </p>
+          <p className="mt-1 text-sm sm:text-base text-[#465282] dark:text-[#b7c5f0]">
+            {filter === 'termines'
+              ? 'Aucun cours n’est encore coché pour les deux groupes en même temps.'
+              : 'Bravo ! Tous les cours de ce groupe sont déjà cochés.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => setFilter('tous')}
+            className="mt-5 inline-flex min-h-10 items-center rounded-xl bg-[#007a99] px-4 py-2 text-sm font-bold text-white hover:bg-[#00617a] dark:bg-[#00d4f0] dark:text-[#04141c] cursor-pointer"
+          >
+            Voir tous les cours
+          </button>
+        </div>
+      ) : (
+        <div className="mt-6 space-y-6">
+          {visibleChapters.map(({ etape, cours }) => {
+            const palette = NEON_PALETTE[etape.couleur];
+            const allInChapter = PROGRAMME_ANNUEL_CM2.filter(
+              (c) => c.etapeId === etape.id
+            );
+            const chapG1 = allInChapter.filter((c) => progress[c.id]?.g1).length;
+            const chapG2 = allInChapter.filter((c) => progress[c.id]?.g2).length;
+
+            return (
+              <div
+                key={etape.id}
+                className={`overflow-hidden rounded-2xl border bg-white dark:bg-[#0b102b] ${palette.columnBorder}`}
+              >
+                <div className={`h-1.5 w-full ${palette.topBar}`} aria-hidden="true" />
+
+                {/* Chapter Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#e4eafb] bg-[#f8faff] px-5 py-4 dark:border-[#1c2759] dark:bg-[#090e26]">
+                  <div>
+                    <h3
+                      className={`font-display text-xl sm:text-2xl font-bold ${palette.headingText}`}
+                    >
+                      {etape.titre}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#4a578a] dark:text-[#9eb0e6]">
+                      {etape.sousTitre}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs font-bold tabular-nums shrink-0">
+                    <span className="rounded-md border border-[#007a99]/30 bg-[#e8f9ff] px-2.5 py-1 text-[#006b87] dark:border-[#00e5ff]/35 dark:bg-[#00e5ff]/10 dark:text-[#4ef2ff]">
+                      Gr. 1 : {chapG1}/{allInChapter.length}
+                    </span>
+                    <span className="rounded-md border border-[#c8148c]/30 bg-[#fff0fa] px-2.5 py-1 text-[#a60e73] dark:border-[#ff2bd6]/35 dark:bg-[#ff2bd6]/10 dark:text-[#ff78e6]">
+                      Gr. 2 : {chapG2}/{allInChapter.length}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Lessons inside Stage */}
+                <ul className="divide-y divide-[#e6ecfc] dark:divide-[#192352]">
+                  {cours.map((course) => {
+                    const state = progress[course.id] ?? { g1: false, g2: false };
+                    const bothDone = state.g1 && state.g2;
+                    const primaryRes =
+                      course.ressources.length === 1
+                        ? course.ressources[0]
+                        : course.ressources.some((r) => r.estQuiz)
+                          ? course.ressources.find((r) => !r.estQuiz)
+                          : undefined;
+                    const g1InputId = `${classId}-${course.id}-g1`;
+                    const g2InputId = `${classId}-${course.id}-g2`;
+
+                    return (
+                      <li
+                        key={course.id}
+                        className={`px-4 sm:px-5 py-4 transition-colors ${
+                          bothDone
+                            ? 'bg-emerald-50/65 dark:bg-emerald-950/25'
+                            : 'hover:bg-[#f7f9ff] dark:hover:bg-[#0e1538]/70'
+                        }`}
+                      >
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                          {/* Left: Course Number + Icon + Title & Direct Links */}
+                          <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                            <div
+                              className={`retro-chamfer flex h-12 w-16 shrink-0 flex-col items-center justify-center border-2 font-display leading-none ${
+                                bothDone
+                                  ? 'border-emerald-500 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-[#042416]'
+                                  : `${palette.dayFrame} border-current/40`
+                              }`}
+                            >
+                              <span className="text-[10px] font-bold uppercase tracking-wider opacity-85">
+                                Cours
+                              </span>
+                              <span className="text-lg font-bold tabular-nums">
+                                N° {course.numero}
+                              </span>
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                {renderCourseIcon(
+                                  course.icone,
+                                  `h-4 w-4 shrink-0 ${
+                                    bothDone
+                                      ? 'text-emerald-600 dark:text-emerald-400'
+                                      : palette.headingText
+                                  }`
+                                )}
+                                <h4
+                                  className={`font-display text-lg sm:text-xl font-bold leading-snug ${
+                                    bothDone
+                                      ? 'text-emerald-900 dark:text-emerald-200'
+                                      : 'text-[#111633] dark:text-white'
+                                  }`}
+                                >
+                                  {primaryRes ? (
+                                    <a
+                                      href={primaryRes.lien}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1.5 hover:underline underline-offset-4 decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 rounded"
+                                    >
+                                      <span>{course.titre}</span>
+                                      <ExternalLink
+                                        className="h-4 w-4 shrink-0 opacity-75"
+                                        aria-hidden="true"
+                                      />
+                                    </a>
+                                  ) : (
+                                    course.titre
+                                  )}
+                                </h4>
+                                {bothDone && (
+                                  <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600/15 px-2 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                    2 groupes faits
+                                  </span>
+                                )}
+                              </div>
+
+                              <p className="mt-1 text-sm text-[#3d4978] dark:text-[#b4c3ef]">
+                                {course.description}
+                              </p>
+
+                              {course.ressources.length > 0 && (
+                                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                                  {course.ressources.map((res) => (
+                                    <a
+                                      key={`${course.id}-${res.label}`}
+                                      href={res.lien}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className={
+                                        res.estQuiz
+                                          ? 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border-2 border-[#2a3a7a]/30 bg-[#f4f7ff] px-3 py-1.5 text-xs sm:text-sm font-bold text-[#172254] hover:border-[#2a3a7a]/60 hover:bg-[#e7eeff] dark:border-[#6c82d6]/45 dark:bg-[#141e4d] dark:text-[#e6eeff] dark:hover:border-[#8fa5ff] dark:hover:bg-[#1c2a6b] transition-colors'
+                                          : `inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors ${palette.solidAction}`
+                                      }
+                                    >
+                                      {res.estQuiz && (
+                                        <ClipboardCheck
+                                          className="h-3.5 w-3.5 shrink-0"
+                                          aria-hidden="true"
+                                        />
+                                      )}
+                                      <span>{res.label}</span>
+                                      <ExternalLink
+                                        className="h-3.5 w-3.5 shrink-0"
+                                        aria-hidden="true"
+                                      />
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Right: Groupe 1 & Groupe 2 Checkboxes */}
+                          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0 lg:pl-2">
+                            <label
+                              htmlFor={g1InputId}
+                              className={`relative inline-flex min-h-11 flex-1 sm:flex-initial items-center justify-center gap-2.5 rounded-xl border-2 px-3.5 py-2 text-sm font-bold transition-all cursor-pointer select-none whitespace-nowrap ${
+                                state.g1
+                                  ? 'border-[#007a99] bg-[#007a99] text-white shadow-sm dark:border-[#00e5ff] dark:bg-[#00d4f0] dark:text-[#04141c] dark:shadow-[0_0_16px_rgba(0,229,255,0.35)]'
+                                  : 'border-[#b9d8e6] bg-[#f4fbff] text-[#174859] hover:border-[#007a99] hover:bg-[#e5f7ff] dark:border-[#244466] dark:bg-[#0c1a36] dark:text-[#bfefff] dark:hover:border-[#00e5ff] dark:hover:bg-[#11264a]'
+                              }`}
+                            >
+                              <input
+                                id={g1InputId}
+                                type="checkbox"
+                                checked={state.g1}
+                                onChange={() => handleToggle(course.id, 'g1')}
+                                aria-label={`Cours numéro ${course.numero} (${course.titre}) fait pour le Groupe 1`}
+                                className="peer sr-only"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className={`flex h-5 w-5 items-center justify-center rounded border-2 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-cyan-400 ${
+                                  state.g1
+                                    ? 'border-white bg-white text-[#007a99] dark:border-[#04141c] dark:bg-[#04141c] dark:text-[#00e5ff]'
+                                    : 'border-[#007a99]/60 bg-white dark:border-[#00e5ff]/60 dark:bg-[#071126]'
+                                }`}
+                              >
+                                {state.g1 && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                              </span>
+                              <span>Groupe 1</span>
+                            </label>
+
+                            <label
+                              htmlFor={g2InputId}
+                              className={`relative inline-flex min-h-11 flex-1 sm:flex-initial items-center justify-center gap-2.5 rounded-xl border-2 px-3.5 py-2 text-sm font-bold transition-all cursor-pointer select-none whitespace-nowrap ${
+                                state.g2
+                                  ? 'border-[#b81280] bg-[#c8148c] text-white shadow-sm dark:border-[#ff5be0] dark:bg-[#ff2bd6] dark:text-[#1c0418] dark:shadow-[0_0_16px_rgba(255,43,214,0.38)]'
+                                  : 'border-[#e6bde0] bg-[#fff5fc] text-[#6e1252] hover:border-[#c8148c] hover:bg-[#ffe8f7] dark:border-[#4c2459] dark:bg-[#1c0e30] dark:text-[#ffd1f5] dark:hover:border-[#ff2bd6] dark:hover:bg-[#2b1347]'
+                              }`}
+                            >
+                              <input
+                                id={g2InputId}
+                                type="checkbox"
+                                checked={state.g2}
+                                onChange={() => handleToggle(course.id, 'g2')}
+                                aria-label={`Cours numéro ${course.numero} (${course.titre}) fait pour le Groupe 2`}
+                                className="peer sr-only"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className={`flex h-5 w-5 items-center justify-center rounded border-2 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-fuchsia-400 ${
+                                  state.g2
+                                    ? 'border-white bg-white text-[#c8148c] dark:border-[#1c0418] dark:bg-[#1c0418] dark:text-[#ff5be0]'
+                                    : 'border-[#c8148c]/60 bg-white dark:border-[#ff2bd6]/60 dark:bg-[#140a24]'
+                                }`}
+                              >
+                                {state.g2 && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                              </span>
+                              <span>Groupe 2</span>
+                            </label>
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

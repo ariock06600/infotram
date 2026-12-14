@@ -15,6 +15,9 @@ import {
 import { NEON_PALETTE } from '../utils/neonPalette';
 import { RetroImage } from './RetroImage';
 import { ProgrammeCe1Section } from './ProgrammeCe1Section';
+import { ProgrammeCe2Section } from './ProgrammeCe2Section';
+import { ProgrammeCm1Section } from './ProgrammeCm1Section';
+import { ProgrammeCm2Section } from './ProgrammeCm2Section';
 import { Programme6emeSection } from './Programme6emeSection';
 
 interface ClassPageProps {
@@ -111,12 +114,28 @@ export function ClassPage({ classData, onNavigate }: ClassPageProps) {
         </div>
       </section>
 
-      {/* CE1 / 6ème Yearly Program (17 courses with Groupe 1 & Groupe 2 tracking) or Standard Daily Activities */}
+      {/* CE1 / CE2 / CM1 / CM2 / 6ème Yearly Programs (Groupe 1 & Groupe 2 tracking) or Standard Daily Activities */}
       {classData.niveauId === 'ce1' ? (
         <ProgrammeCe1Section
           classId={classData.id}
           classNom={classData.nom}
           onNavigate={onNavigate}
+        />
+      ) : classData.niveauId === 'ce2' ? (
+        <ProgrammeCe2Section
+          classId={classData.id}
+          classNom={classData.nom}
+        />
+      ) : classData.niveauId === 'cm1' ? (
+        <ProgrammeCm1Section
+          classId={classData.id}
+          classNom={classData.nom}
+          onNavigate={onNavigate}
+        />
+      ) : classData.niveauId === 'cm2' ? (
+        <ProgrammeCm2Section
+          classId={classData.id}
+          classNom={classData.nom}
         />
       ) : classData.niveauId === '6eme' ? (
         <Programme6emeSection
